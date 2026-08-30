@@ -34,7 +34,7 @@ public class ViewCommand {
             return 0;
         }
 
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format("View Distance change to %d", distance)), true);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format("View distance set to %d", distance)), true);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -42,7 +42,7 @@ public class ViewCommand {
     private static int get(CommandContext<CommandSourceStack> ctx) {
 
         int distance = (int) CarpetServer.settingsManager.getCarpetRule("viewDistance").value();
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format("View Distance is %d", distance)), false);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format("The view distance is %d", distance)), false);
 
         return Command.SINGLE_SUCCESS;
     }

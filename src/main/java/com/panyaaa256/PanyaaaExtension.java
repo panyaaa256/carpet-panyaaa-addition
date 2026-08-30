@@ -45,7 +45,6 @@ public class PanyaaaExtension implements ModInitializer, CarpetExtension {
 		return map;
 	}
 
-
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Hello Fabric world!");

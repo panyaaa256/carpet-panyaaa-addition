@@ -17,4 +17,8 @@ public class PanyaaaSetting {
     )
     public static String commandSimulation = "true";
 
+    @Rule(
+            categories = {PANYAAA, RuleCategory.SURVIVAL}
+    )
+    public static boolean suggestDefaultFakePlayerNames = true;
 }

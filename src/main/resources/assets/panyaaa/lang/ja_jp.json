@@ -1,5 +1,9 @@
 {
   "carpet.category.panyaaa": "panyaaa",
   "carpet.rule.commandView.name": "/view",
-  "carpet.rule.commandView.desc": "/view を使えるようにします"
+  "carpet.rule.commandView.desc": "/view を使えるようにします",
+  "carpet.rule.commandSimulation.name": "/simulation",
+  "carpet.rule.commandSimulation.desc": "Enable /simulation command",
+  "carpet.rule.suggestDefaultFakePlayerNames.name": "suggestDefaultFakePlayerNames",
+  "carpet.rule.suggestDefaultFakePlayerNames.desc": "playerコマンドを使用するときにデフォルトで名前を補完に出します"
 }
