@@ -12,16 +12,13 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
+	"icon": "assets/panyaaa/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.panyaaa256.ExampleMod"
+          "com.panyaaa256.PanyaaaExtension"
 		]
 	},
-	"mixins": [
-		"modid.mixins.json"
-	],
 	"depends": {
 		"fabricloader": ">=0.19.3",
 		"minecraft": "~26.2",

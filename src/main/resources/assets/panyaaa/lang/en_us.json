@@ -1,0 +1,7 @@
+{
+  "carpet.category.panyaaa": "panyaaa",
+  "carpet.rule.commandView.name": "/view",
+  "carpet.rule.commandView.desc": "Enable /view command",
+  "carpet.rule.commandSimulation.name": "/simulation",
+  "carpet.rule.commandSimulation.desc": "Enable /simulation command"
+}
