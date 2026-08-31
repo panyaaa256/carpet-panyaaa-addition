@@ -5,5 +5,7 @@
   "carpet.rule.commandSimulation.name": "/simulation",
   "carpet.rule.commandSimulation.desc": "Enable /simulation command",
   "carpet.rule.suggestDefaultFakePlayerNames.name": "suggestDefaultFakePlayerNames",
-  "carpet.rule.suggestDefaultFakePlayerNames.desc": "Suggest default names when use player command"
+  "carpet.rule.suggestDefaultFakePlayerNames.desc": "Suggest default names when use player command",
+  "carpet.rule.allowNonOpFakePlayerGameModes.name": "allowNonOpFakePlayerGameModes",
+  "carpet.rule.allowNonOpFakePlayerGameModes.desc": "Survival players can change gamemode when spawning fake players"
 }

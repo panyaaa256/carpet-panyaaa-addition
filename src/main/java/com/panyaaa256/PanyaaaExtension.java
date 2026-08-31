@@ -7,11 +7,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.panyaaa256.commands.SimulationCommand;
 import com.panyaaa256.commands.ViewCommand;
 import net.fabricmc.api.ModInitializer;
-
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.resources.Identifier;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,39 +16,32 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class PanyaaaExtension implements ModInitializer, CarpetExtension {
-	public static final String MOD_ID = "carpet-panyaaa-addition";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final String MOD_ID = "carpet-panyaaa-addition";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+    @Override
+    public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
+        ViewCommand.register(dispatcher);
+        SimulationCommand.register(dispatcher);
+    }
 
-	@Override
-	public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
-		ViewCommand.register(dispatcher);
-		SimulationCommand.register(dispatcher);
-	}
+    @Override
+    public void onGameStarted() {
+        CarpetServer.settingsManager.parseSettingsClass(PanyaaaSetting.class);
+    }
 
-	@Override
-	public void onGameStarted() {
-		CarpetServer.settingsManager.parseSettingsClass(PanyaaaSetting.class);
-	}
+    @Override
+    public Map<String, String> canHasTranslations(String lang) {
+        Map<String, String> map = new HashMap<>(Translations.getTranslationFromResourcePath("assets/panyaaa/lang/en_us.json"));
+        if (!"en_us".equals(lang)) {
+            map.putAll(Translations.getTranslationFromResourcePath("assets/panyaaa/lang/" + lang + ".json"));
+        }
+        return map;
+    }
 
-	@Override
-	public Map<String, String> canHasTranslations(String lang) {
-		Map<String, String> map = new HashMap<>(
-				Translations.getTranslationFromResourcePath("assets/panyaaa/lang/en_us.json"));
-		if (!"en_us".equals(lang)) {
-			map.putAll(Translations.getTranslationFromResourcePath(
-					"assets/panyaaa/lang/" + lang + ".json"));
-		}
-		return map;
-	}
-
-	@Override
-	public void onInitialize() {
-		LOGGER.info("Hello Fabric world!");
-		CarpetServer.manageExtension(this);
-	}
-
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
-	}
+    @Override
+    public void onInitialize() {
+        LOGGER.info("Hello Fabric world!");
+        CarpetServer.manageExtension(this);
+    }
 }

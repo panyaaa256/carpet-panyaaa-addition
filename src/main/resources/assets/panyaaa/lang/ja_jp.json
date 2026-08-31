@@ -5,5 +5,7 @@
   "carpet.rule.commandSimulation.name": "/simulation",
   "carpet.rule.commandSimulation.desc": "Enable /simulation command",
   "carpet.rule.suggestDefaultFakePlayerNames.name": "suggestDefaultFakePlayerNames",
-  "carpet.rule.suggestDefaultFakePlayerNames.desc": "playerコマンドを使用するときにデフォルトで名前を補完に出します"
+  "carpet.rule.suggestDefaultFakePlayerNames.desc": "playerコマンドを使用するときにデフォルトで名前を補完に出します",
+  "carpet.rule.allowNonOpFakePlayerGameModes.name": "allowNonOpFakePlayerGameModes",
+  "carpet.rule.allowNonOpFakePlayerGameModes.desc": "サバイバルモードのプレイヤーでもplayer spawnコマンドで一部のゲームモードを指定できるようにします"
 }
