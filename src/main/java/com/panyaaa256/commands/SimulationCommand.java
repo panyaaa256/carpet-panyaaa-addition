@@ -35,7 +35,7 @@ public class SimulationCommand {
             return 0;
         }
 
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format(Translations.tr("panyaaa.command.simulation.set"), distance)), true);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(Translations.tr("panyaaa.commands.simulation.set"), distance)), true);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -43,7 +43,7 @@ public class SimulationCommand {
     private static int get(CommandContext<CommandSourceStack> ctx) {
 
         int distance = (int) CarpetServer.settingsManager.getCarpetRule("simulationDistance").value();
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format(Translations.tr("panyaaa.command.simulation.get"), distance)), false);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(Translations.tr("panyaaa.commands.simulation.get"), distance)), false);
 
         return Command.SINGLE_SUCCESS;
     }
