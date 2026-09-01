@@ -4,8 +4,16 @@
   "carpet.rule.commandView.desc": "Enable /view command",
   "carpet.rule.commandSimulation.name": "/simulation",
   "carpet.rule.commandSimulation.desc": "Enable /simulation command",
+  "carpet.rule.commandView.name": "commandView",
+  "carpet.rule.commandView.desc": "Enable view command",
+  "carpet.rule.commandSimulation.name": "commandSimulation",
+  "carpet.rule.commandSimulation.desc": "Enable simulation command",
   "carpet.rule.suggestDefaultFakePlayerNames.name": "suggestDefaultFakePlayerNames",
   "carpet.rule.suggestDefaultFakePlayerNames.desc": "Suggest default names when use player command",
   "carpet.rule.allowNonOpFakePlayerGameModes.name": "allowNonOpFakePlayerGameModes",
-  "carpet.rule.allowNonOpFakePlayerGameModes.desc": "Survival players can change gamemode when spawning fake players"
+  "carpet.rule.allowNonOpFakePlayerGameModes.desc": "Survival players can change gamemode when spawning fake players",
+  "panyaaa.commands.simulation.set": "Simulation distance is set to %s",
+  "panyaaa.commands.simulation.get": "Simulation distance is %s",
+  "panyaaa.commands.view.set": "View distance is set to %s",
+  "panyaaa.commands.view.get": "View distance is %s"
 }

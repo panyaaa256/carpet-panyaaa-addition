@@ -3,6 +3,7 @@ package com.panyaaa256.commands;
 import carpet.CarpetServer;
 import carpet.api.settings.InvalidRuleValueException;
 import carpet.utils.CommandHelper;
+import carpet.utils.Translations;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -34,7 +35,7 @@ public class ViewCommand {
             return 0;
         }
 
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format("View distance set to %d", distance)), true);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(Translations.tr("panyaaa.command.view.set"), distance)), true);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -42,7 +43,7 @@ public class ViewCommand {
     private static int get(CommandContext<CommandSourceStack> ctx) {
 
         int distance = (int) CarpetServer.settingsManager.getCarpetRule("viewDistance").value();
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format("The view distance is %d", distance)), false);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(Translations.tr("panyaaa.command.view.get"), distance)), false);
 
         return Command.SINGLE_SUCCESS;
     }

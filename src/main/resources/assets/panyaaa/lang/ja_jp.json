@@ -4,8 +4,16 @@
   "carpet.rule.commandView.desc": "/view を使えるようにします",
   "carpet.rule.commandSimulation.name": "/simulation",
   "carpet.rule.commandSimulation.desc": "Enable /simulation command",
+  "carpet.rule.commandView.name": "commandView",
+  "carpet.rule.commandView.desc": "view コマンドを使えるようにします",
+  "carpet.rule.commandSimulation.name": "commandSimulation",
+  "carpet.rule.commandSimulation.desc": "simulation コマンドを使えるようにします",
   "carpet.rule.suggestDefaultFakePlayerNames.name": "suggestDefaultFakePlayerNames",
   "carpet.rule.suggestDefaultFakePlayerNames.desc": "playerコマンドを使用するときにデフォルトで名前を補完に出します",
   "carpet.rule.allowNonOpFakePlayerGameModes.name": "allowNonOpFakePlayerGameModes",
-  "carpet.rule.allowNonOpFakePlayerGameModes.desc": "サバイバルモードのプレイヤーでもplayer spawnコマンドで一部のゲームモードを指定できるようにします"
+  "carpet.rule.allowNonOpFakePlayerGameModes.desc": "サバイバルモードのプレイヤーでもplayer spawnコマンドで一部のゲームモードを指定できるようにします",
+  "panyaaa.commands.simulation.set": "シミュレーション距離を %s に設定しました",
+  "panyaaa.commands.simulation.get": "現在のシミュレーション距離は %s です",
+  "panyaaa.commands.view.set": "描画距離を %s に設定しました",
+  "panyaaa.commands.view.get": "現在の描画距離は %s です"
 }
