@@ -15,7 +15,6 @@
   "panyaaa.commands.simulation.set": "シミュレーション距離を %s に設定しました",
   "panyaaa.commands.simulation.get": "現在のシミュレーション距離は %s です",
   "panyaaa.commands.view.set": "描画距離を %s に設定しました",
-  "panyaaa.commands.view.get": "現在の描画距離は %s です"
   "panyaaa.commands.view.get": "現在の描画距離は %s です",
   "panyaaa.commands.customload.add.single": "チャンク %s (%s) をレベル %s で強制読み込みしました",
   "panyaaa.commands.customload.add.multiple": "%s 個のチャンク (%s の %s から %s まで) をレベル %s で強制読み込みしました",

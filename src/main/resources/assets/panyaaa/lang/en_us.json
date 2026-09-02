@@ -15,7 +15,6 @@
   "panyaaa.commands.simulation.set": "Simulation distance is set to %s",
   "panyaaa.commands.simulation.get": "Simulation distance is %s",
   "panyaaa.commands.view.set": "View distance is set to %s",
-  "panyaaa.commands.view.get": "View distance is %s"
   "panyaaa.commands.view.get": "View distance is %s",
   "panyaaa.commands.customload.add.single": "Force-loaded chunk %s in %s at level %s",
   "panyaaa.commands.customload.add.multiple": "Force-loaded %s chunks in %s from %s to %s at level %s",
