@@ -4,7 +4,8 @@
   "package": "com.panyaaa256.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "PlayerCommandMixin"
+    "PlayerCommandMixin",
+    "ServerChunkCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

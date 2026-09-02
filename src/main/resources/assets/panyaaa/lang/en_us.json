@@ -12,6 +12,8 @@
   "carpet.rule.suggestDefaultFakePlayerNames.desc": "Suggest default names when use player command",
   "carpet.rule.allowNonOpFakePlayerGameModes.name": "allowNonOpFakePlayerGameModes",
   "carpet.rule.allowNonOpFakePlayerGameModes.desc": "Survival players can change gamemode when spawning fake players",
+  "carpet.rule.legacyRandomTickRange.name": "legacyRandomTickRange",
+  "carpet.rule.legacyRandomTickRange.desc": "Random ticks, ice/snow and cauldron filling only happen within 8 chunks of a player, like before 1.21.5",
   "panyaaa.commands.simulation.set": "Simulation distance is set to %s",
   "panyaaa.commands.simulation.get": "Simulation distance is %s",
   "panyaaa.commands.view.set": "View distance is set to %s",

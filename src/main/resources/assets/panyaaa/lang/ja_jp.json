@@ -12,6 +12,8 @@
   "carpet.rule.suggestDefaultFakePlayerNames.desc": "playerコマンドを使用するときにデフォルトで名前を補完に出します",
   "carpet.rule.allowNonOpFakePlayerGameModes.name": "allowNonOpFakePlayerGameModes",
   "carpet.rule.allowNonOpFakePlayerGameModes.desc": "サバイバルモードのプレイヤーでもplayer spawnコマンドで一部のゲームモードを指定できるようにします",
+  "carpet.rule.legacyRandomTickRange.name": "legacyRandomTickRange",
+  "carpet.rule.legacyRandomTickRange.desc": "ランダムティック・氷雪・大釜の水溜まりをプレイヤーの8チャンク以内に制限します (1.21.5以前の挙動)",
   "panyaaa.commands.simulation.set": "シミュレーション距離を %s に設定しました",
   "panyaaa.commands.simulation.get": "現在のシミュレーション距離は %s です",
   "panyaaa.commands.view.set": "描画距離を %s に設定しました",

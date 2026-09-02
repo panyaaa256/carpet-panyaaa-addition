@@ -44,4 +44,7 @@ public class PanyaaaSetting {
 
     @Rule(categories = {PANYAAA, RuleCategory.COMMAND, RuleCategory.SURVIVAL})
     public static boolean allowNonOpFakePlayerGameModes = false;
+
+    @Rule(categories = {PANYAAA, RuleCategory.SURVIVAL})
+    public static boolean legacyRandomTickRange = false;
 }
