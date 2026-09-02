@@ -4,6 +4,7 @@ import carpet.CarpetExtension;
 import carpet.CarpetServer;
 import carpet.utils.Translations;
 import com.mojang.brigadier.CommandDispatcher;
+import com.panyaaa256.commands.CustomloadCommand;
 import com.panyaaa256.commands.SimulationCommand;
 import com.panyaaa256.commands.ViewCommand;
 import net.fabricmc.api.ModInitializer;
@@ -23,6 +24,7 @@ public class PanyaaaExtension implements ModInitializer, CarpetExtension {
     public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
         ViewCommand.register(dispatcher);
         SimulationCommand.register(dispatcher);
+        CustomloadCommand.register(dispatcher);
     }
 
     @Override

@@ -1,7 +1,10 @@
 package com.panyaaa256;
 
+import carpet.api.settings.CarpetRule;
 import carpet.api.settings.Rule;
 import carpet.api.settings.RuleCategory;
+import carpet.api.settings.Validator;
+import net.minecraft.commands.CommandSourceStack;
 
 public class PanyaaaSetting {
 
@@ -12,6 +15,29 @@ public class PanyaaaSetting {
 
     @Rule(categories = {PANYAAA, RuleCategory.COMMAND, RuleCategory.SURVIVAL})
     public static String commandSimulation = "false";
+
+    @Rule(categories = {PANYAAA, RuleCategory.COMMAND, RuleCategory.SURVIVAL})
+    public static String commandCustomload = "false";
+
+    private static class CustomloadLimitValidator extends Validator<Integer> {
+        @Override
+        public Integer validate(CommandSourceStack source, CarpetRule<Integer> currentRule, Integer newValue, String string) {
+            return (newValue > 0 && newValue <= 20000000) ? newValue : null;
+        }
+
+        @Override
+        public String description() {
+            return "You must choose a value from 1 to 20M";
+        }
+    }
+
+    @Rule(
+            options = {"256"},
+            categories = RuleCategory.SURVIVAL,
+            strict = false,
+            validators = CustomloadLimitValidator.class
+    )
+    public static int customloadLimit = 256;
 
     @Rule(categories = {PANYAAA, RuleCategory.SURVIVAL})
     public static boolean suggestDefaultFakePlayerNames = true;
