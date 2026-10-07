@@ -48,7 +48,7 @@ public class PanyaaaSetting {
     @Rule(categories = {PANYAAA, RuleCategory.SURVIVAL})
     public static boolean legacyRandomTickRange = false;
 
-    @Rule(categories = {PANYAAA, RuleCategory.SURVIVAL})
+    @Rule(categories = {PANYAAA, RuleCategory.COMMAND, RuleCategory.SURVIVAL})
     public static boolean serverSideHandRestock = false;
 
     private static class HandRestockThresholdValidator extends Validator<Integer> {
