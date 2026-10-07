@@ -5,11 +5,14 @@ import carpet.CarpetServer;
 import carpet.utils.Translations;
 import com.mojang.brigadier.CommandDispatcher;
 import com.panyaaa256.commands.CustomloadCommand;
+import com.panyaaa256.commands.HandRestockCommand;
 import com.panyaaa256.commands.SimulationCommand;
 import com.panyaaa256.commands.ViewCommand;
+import com.panyaaa256.utils.HandRestock;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +28,12 @@ public class PanyaaaExtension implements ModInitializer, CarpetExtension {
         ViewCommand.register(dispatcher);
         SimulationCommand.register(dispatcher);
         CustomloadCommand.register(dispatcher);
+        HandRestockCommand.register(dispatcher);
+    }
+
+    @Override
+    public void onTick(MinecraftServer server) {
+        HandRestock.onTick(server);
     }
 
     @Override

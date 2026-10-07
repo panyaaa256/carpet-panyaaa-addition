@@ -47,4 +47,27 @@ public class PanyaaaSetting {
 
     @Rule(categories = {PANYAAA, RuleCategory.SURVIVAL})
     public static boolean legacyRandomTickRange = false;
+
+    @Rule(categories = {PANYAAA, RuleCategory.SURVIVAL})
+    public static boolean serverSideHandRestock = false;
+
+    private static class HandRestockThresholdValidator extends Validator<Integer> {
+        @Override
+        public Integer validate(CommandSourceStack source, CarpetRule<Integer> currentRule, Integer newValue, String string) {
+            return (newValue >= -1 && newValue <= 64) ? newValue : null;
+        }
+
+        @Override
+        public String description() {
+            return "-1 for automatic (derived from ping), or 0 to 64 for a fixed threshold";
+        }
+    }
+
+    @Rule(
+            options = {"-1", "4", "8", "16", "32"},
+            categories = {PANYAAA, RuleCategory.SURVIVAL},
+            strict = false,
+            validators = HandRestockThresholdValidator.class
+    )
+    public static int serverSideHandRestockThreshold = -1;
 }
