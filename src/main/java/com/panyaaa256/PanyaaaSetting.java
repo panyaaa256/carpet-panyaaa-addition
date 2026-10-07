@@ -59,7 +59,7 @@ public class PanyaaaSetting {
 
         @Override
         public String description() {
-            return "-1 for automatic (derived from ping), or 0 to 64 for a fixed threshold";
+            return "-1 for automatic (derived from ping), 0 to disable, or 1 to 64 for a fixed threshold";
         }
     }
 

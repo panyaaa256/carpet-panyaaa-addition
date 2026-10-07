@@ -17,7 +17,7 @@
   "carpet.rule.serverSideHandRestock.name": "serverSideHandRestock",
   "carpet.rule.serverSideHandRestock.desc": "手持ちのスタックが尽きる前にサーバー側で補充します。/handrestock on でプレイヤーごとに有効化します",
   "carpet.rule.serverSideHandRestockThreshold.name": "serverSideHandRestockThreshold",
-  "carpet.rule.serverSideHandRestockThreshold.desc": "補充が発動する残り個数。-1 でプレイヤーの ping から自動算出します",
+  "carpet.rule.serverSideHandRestockThreshold.desc": "補充が発動する残り個数。-1 でプレイヤーの ping から自動算出し、0 で補充を無効にします",
   "panyaaa.commands.simulation.set": "シミュレーション距離を %s に設定しました",
   "panyaaa.commands.simulation.get": "現在のシミュレーション距離は %s です",
   "panyaaa.commands.view.set": "描画距離を %s に設定しました",
