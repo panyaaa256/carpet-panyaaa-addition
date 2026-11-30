@@ -32,12 +32,15 @@ import java.util.Set;
  * of arrays indexed by the offset from the explosion instead of hash tables and {@code level.getChunk}.
  *
  * <ul>
- *   <li>Each block's state and resistance are read once per explosion and shared by every ray. This only changes
- *       the result if the damage calculator has side effects, so {@link #supports} accepts vanilla's pure
- *       calculators only.</li>
+ *   <li>Each block's resistance and whether it is air are read once per explosion and shared by every ray. This
+ *       only changes the result if the damage calculator has side effects, so {@link #supports} accepts vanilla's
+ *       pure calculators only. Their {@code shouldBlockExplode} always returns true, so it is not called at all;
+ *       in the JFR it was the most expensive line of both this and Lithium's loop.</li>
  *   <li>Sections are cached in a 3×3×3 array, which covers the cube for explosions up to {@link #MAX_SIZE}, so
  *       chunks are looked up at most once per section.</li>
- *   <li>The arrays are not cleared between explosions: an entry is valid only when its generation matches.</li>
+ *   <li>Everything known about a position is packed into one {@code long}, so a lookup touches one array that fits
+ *       the L1 cache for a TNT explosion (17³ entries). The array is not cleared between explosions: an entry is
+ *       valid only when its generation matches.</li>
  *   <li>The result list is built by inserting the positions, in the order each was first marked, into the same
  *       collection type the original uses, so the list order matches too.</li>
  * </ul>
@@ -51,6 +54,12 @@ public final class ExplosionGrid {
     private static final int WORLD_LIMIT = 30_000_000;
     /** Strength lost per step, shared by vanilla and Lithium. */
     private static final float STEP_COST = 0.22500001F;
+    private static final int GENERATION_SHIFT = 34;
+    private static final long GENERATION_MASK = -1L << GENERATION_SHIFT;
+    private static final int MAX_GENERATION = (1 << 30) - 1;
+    private static final long MARKED = 1L << 33;
+    private static final long AIR = 1L << 32;
+    private static final long RESISTANCE_BITS = 0xFFFFFFFFL;
     private static final ThreadLocal<ExplosionGrid> INSTANCES = ThreadLocal.withInitial(ExplosionGrid::new);
     private static final ClassValue<Boolean> PURE_ENTITY = new ClassValue<>() {
         @Override
@@ -85,10 +94,8 @@ public final class ExplosionGrid {
     public record Result(List<BlockPos> positions, int uncountedAir) {
     }
 
-    private final int[] seenGeneration = new int[VOLUME];
-    private final BlockState[] states = new BlockState[VOLUME];
-    private final float[] resistances = new float[VOLUME];
-    private final int[] markedGeneration = new int[VOLUME];
+    /** Per position: generation (bits 63–34), marked (bit 33), air (bit 32) and the resistance's float bits. */
+    private final long[] entries = new long[VOLUME];
     private final LongArrayList markedOrder = new LongArrayList();
     /** Positions outside the cube; only reachable if a resistance is negative, kept for safety. */
     private final LongOpenHashSet markedOutside = new LongOpenHashSet();
@@ -97,6 +104,8 @@ public final class ExplosionGrid {
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
     private int generation;
+    /** {@link #generation} in place within an entry. */
+    private long generationTag;
     private boolean busy;
 
     private Explosion explosion;
@@ -110,8 +119,8 @@ public final class ExplosionGrid {
     private int minY;
     private int maxY;
     private int airCount;
-    /** State of the block {@link #resistanceAt} looked up last. */
-    private BlockState lastState;
+    /** Whether the block {@link #resistanceAt} looked up last is air; kept apart so hits never touch a BlockState. */
+    private boolean lastAir;
 
     private ExplosionGrid() {
     }
@@ -134,7 +143,8 @@ public final class ExplosionGrid {
 
     /**
      * Runs the rays of {@code mode} and returns the result, or null when the grid is already in use on this thread.
-     * Consumes the same random numbers as the original. Call {@link #supports} first.
+     * Consumes the same random numbers as the original. Call {@link #supports} first: the calculator's
+     * {@code shouldBlockExplode} is assumed to always return true, as it does for the calculators it accepts.
      *
      * @param level   passed to the damage calculator, and read for the rare positions outside the cube
      * @param airMode one of {@link LithiumExplosionCompat}'s air modes; ignored in vanilla mode
@@ -196,11 +206,11 @@ public final class ExplosionGrid {
         this.minY = level.getMinY();
         this.maxY = level.getMaxY();
         this.airCount = 0;
-        if (++this.generation == Integer.MAX_VALUE) {
-            Arrays.fill(this.seenGeneration, 0);
-            Arrays.fill(this.markedGeneration, 0);
+        if (++this.generation > MAX_GENERATION) {
+            Arrays.fill(this.entries, 0L);
             this.generation = 1;
         }
+        this.generationTag = (long) this.generation << GENERATION_SHIFT;
     }
 
     private void end() {
@@ -208,7 +218,6 @@ public final class ExplosionGrid {
         this.level = null;
         this.lookup = null;
         this.calculator = null;
-        this.lastState = null;
         this.markedOrder.clear();
         this.markedOutside.clear();
         this.airOutside.clear();
@@ -275,12 +284,11 @@ public final class ExplosionGrid {
                 resistance = this.resistanceAt(index, blockX, blockY, blockZ);
                 float reducedStrength = strength - resistance;
                 if (reducedStrength > 0.0F) {
-                    BlockState state = this.lastState;
-                    if (airMode != LithiumExplosionCompat.KEEP_AIR && state.isAir()) {
+                    if (airMode != LithiumExplosionCompat.KEEP_AIR && this.lastAir) {
                         if (airMode == LithiumExplosionCompat.SKIP_AND_COUNT_AIR) {
                             this.markAir(index, blockX, blockY, blockZ);
                         }
-                    } else if (this.calculator.shouldBlockExplode(this.explosion, this.level, this.cursor.set(blockX, blockY, blockZ), state, reducedStrength)) {
+                    } else {
                         this.mark(index, blockX, blockY, blockZ);
                     }
                 }
@@ -342,8 +350,7 @@ public final class ExplosionGrid {
             int index = this.index(blockX, blockY, blockZ);
             // An absent resistance is cached as 0, and subtracting 0.0F leaves the float unchanged.
             remainingPower -= this.resistanceAt(index, blockX, blockY, blockZ);
-            if (remainingPower > 0.0F
-                    && this.calculator.shouldBlockExplode(this.explosion, this.level, this.cursor.set(blockX, blockY, blockZ), this.lastState, remainingPower)) {
+            if (remainingPower > 0.0F) {
                 this.mark(index, blockX, blockY, blockZ);
             }
             xp += xd * 0.3F;
@@ -371,22 +378,24 @@ public final class ExplosionGrid {
 
     /**
      * The resistance a ray loses on this block, {@code (resistance + 0.3F) * 0.3F} or 0 when the calculator returns
-     * none, and its state in {@link #lastState}.
+     * none, and whether it is air in {@link #lastAir}.
      */
     private float resistanceAt(int index, int x, int y, int z) {
-        if (index >= 0 && this.seenGeneration[index] == this.generation) {
-            this.lastState = this.states[index];
-            return this.resistances[index];
+        if (index >= 0) {
+            long entry = this.entries[index];
+            if ((entry & GENERATION_MASK) == this.generationTag) {
+                this.lastAir = (entry & AIR) != 0;
+                return Float.intBitsToFloat((int) entry);
+            }
         }
         BlockState state = this.stateAt(index, x, y, z);
         Optional<Float> resistance = this.calculator.getBlockExplosionResistance(this.explosion, this.level, this.cursor.set(x, y, z), state, state.getFluidState());
         float total = resistance.isPresent() ? (resistance.get() + 0.3F) * 0.3F : 0.0F;
+        boolean air = state.isAir();
         if (index >= 0) {
-            this.seenGeneration[index] = this.generation;
-            this.states[index] = state;
-            this.resistances[index] = total;
+            this.entries[index] = this.generationTag | (air ? AIR : 0L) | (Float.floatToRawIntBits(total) & RESISTANCE_BITS);
         }
-        this.lastState = state;
+        this.lastAir = air;
         return total;
     }
 
@@ -407,13 +416,15 @@ public final class ExplosionGrid {
         return section.hasOnlyAir() ? Blocks.AIR.defaultBlockState() : section.getBlockState(x & 15, y & 15, z & 15);
     }
 
+    /** Adds a position to the result once. Only called right after {@link #resistanceAt} filled its entry. */
     private void mark(int index, int x, int y, int z) {
         long pos = BlockPos.asLong(x, y, z);
         if (index >= 0) {
-            if (this.markedGeneration[index] == this.generation) {
+            long entry = this.entries[index];
+            if ((entry & MARKED) != 0) {
                 return;
             }
-            this.markedGeneration[index] = this.generation;
+            this.entries[index] = entry | MARKED;
         } else if (!this.markedOutside.add(pos)) {
             return;
         }
@@ -421,15 +432,16 @@ public final class ExplosionGrid {
     }
 
     /**
-     * Counts a skipped air block once. Air is never {@link #mark marked} in the same mode, so the marked generation
-     * array doubles as the "already counted" flag.
+     * Counts a skipped air block once. Air is never {@link #mark marked} in the same mode, so the marked bit
+     * doubles as the "already counted" flag. Only called right after {@link #resistanceAt} filled its entry.
      */
     private void markAir(int index, int x, int y, int z) {
         if (index >= 0) {
-            if (this.markedGeneration[index] == this.generation) {
+            long entry = this.entries[index];
+            if ((entry & MARKED) != 0) {
                 return;
             }
-            this.markedGeneration[index] = this.generation;
+            this.entries[index] = entry | MARKED;
         } else if (!this.airOutside.add(BlockPos.asLong(x, y, z))) {
             return;
         }
