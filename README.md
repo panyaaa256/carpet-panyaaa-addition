@@ -1,6 +1,6 @@
 # Carpet Panyaaa Addition
 
-A [Carpet](https://modrinth.com/mod/carpet) extension that adds `/view`, `/simulation`, `/customload` and `/handrestock` commands, plus rules for fake players and random ticks.
+A [Carpet](https://modrinth.com/mod/carpet) extension that adds `/view`, `/simulation`, `/customload` and `/handrestock` commands, rules for fake players and random ticks, and optimizations that keep the results exactly the same as without it.
 
 Built with Stonecutter for Minecraft 1.21.11, 26.1–26.1.2, 26.2 and 26.3.
 
@@ -60,6 +60,8 @@ git push origin main v<version>
 ```
 
 The tag creates a GitHub Release, uploads to Modrinth, updates the Modrinth page from `.github/modrinth/project.json` and `docs/modrinth.md`, and posts to Discord.
+
+To update only the Modrinth page, run the `modrinth-page` workflow from the Actions tab. It uses the files on the branch you choose.
 
 | Repository setting | Value |
 |---|---|
