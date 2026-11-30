@@ -14,7 +14,9 @@ public enum Mismatch {
     /** Same positions in the same order, but a different number of air positions (changes the shuffle's RNG use). */
     AIR,
     /** Only the count returned by {@code explode()} differs. */
-    COUNT;
+    COUNT,
+    /** A single value (not a list of positions) differs. */
+    VALUE;
 
     public String key() {
         return name().toLowerCase(java.util.Locale.ROOT);

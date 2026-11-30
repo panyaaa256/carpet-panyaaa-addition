@@ -4,7 +4,7 @@ import com.panyaaa256.PanyaaaExtension;
 import com.panyaaa256.PanyaaaSetting;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -22,7 +22,7 @@ public final class SelfCheck {
     /** Mismatches logged per comparison before the log goes quiet; the counters keep counting. */
     private static final int LOGGED_MISMATCHES = 20;
 
-    private static final Map<String, Map<Mismatch, Long>> COUNTS = new TreeMap<>();
+    private static final Map<String, Comparison> COMPARISONS = new TreeMap<>();
 
     private SelfCheck() {
     }
@@ -31,52 +31,88 @@ public final class SelfCheck {
         return PanyaaaSetting.optimizedRulesSelfCheck;
     }
 
+    /** The counters of one comparison; keep the handle in a static field for comparisons made very often. */
+    public static Comparison comparison(String name) {
+        return COMPARISONS.computeIfAbsent(name, Comparison::new);
+    }
+
     /**
      * @param comparison which two computations were compared
      * @param result     how they differ
      * @param detail     what to log for a mismatch; only evaluated when it is logged
      */
     public static void record(String comparison, Mismatch result, Supplier<String> detail) {
-        Map<Mismatch, Long> counts = COUNTS.computeIfAbsent(comparison, k -> new EnumMap<>(Mismatch.class));
-        counts.merge(result, 1L, Long::sum);
-        if (result == Mismatch.MATCH) {
-            return;
-        }
-        long mismatches = total(counts) - counts.getOrDefault(Mismatch.MATCH, 0L);
-        if (mismatches <= LOGGED_MISMATCHES) {
-            PanyaaaExtension.LOGGER.warn("[selfcheck] {}: {} {}", comparison, result.key(), detail.get());
-        }
-        if (mismatches == LOGGED_MISMATCHES) {
-            PanyaaaExtension.LOGGER.warn("[selfcheck] {}: further mismatches are counted but not logged", comparison);
-        }
+        comparison(comparison).record(result, detail);
     }
 
-    /** One line per comparison: the total and the count of each kind of mismatch that occurred. */
+    /** One line per comparison made since the last reset: the total and the count of each kind of mismatch. */
     public static List<String> summary() {
         List<String> lines = new ArrayList<>();
-        for (Map.Entry<String, Map<Mismatch, Long>> entry : COUNTS.entrySet()) {
-            Map<Mismatch, Long> counts = entry.getValue();
-            StringBuilder line = new StringBuilder(entry.getKey()).append(": ").append(total(counts)).append(" checked");
-            for (Mismatch kind : Mismatch.values()) {
-                long n = counts.getOrDefault(kind, 0L);
-                if (n > 0) {
-                    line.append(", ").append(kind.key()).append(' ').append(n);
-                }
+        for (Comparison comparison : COMPARISONS.values()) {
+            if (comparison.total() > 0) {
+                lines.add(comparison.summary());
             }
-            lines.add(line.toString());
         }
         return lines;
     }
 
     public static void reset() {
-        COUNTS.clear();
+        for (Comparison comparison : COMPARISONS.values()) {
+            comparison.reset();
+        }
     }
 
-    private static long total(Map<Mismatch, Long> counts) {
-        long sum = 0;
-        for (long n : counts.values()) {
-            sum += n;
+    public static final class Comparison {
+        private final String name;
+        private final long[] counts = new long[Mismatch.values().length];
+
+        private Comparison(String name) {
+            this.name = name;
         }
-        return sum;
+
+        public void match() {
+            this.counts[Mismatch.MATCH.ordinal()]++;
+        }
+
+        public void record(Mismatch result, Supplier<String> detail) {
+            this.counts[result.ordinal()]++;
+            if (result == Mismatch.MATCH) {
+                return;
+            }
+            long mismatches = this.total() - this.counts[Mismatch.MATCH.ordinal()];
+            if (mismatches <= LOGGED_MISMATCHES) {
+                PanyaaaExtension.LOGGER.warn("[selfcheck] {}: {} {}", this.name, result.key(), detail.get());
+            }
+            if (mismatches == LOGGED_MISMATCHES) {
+                PanyaaaExtension.LOGGER.warn("[selfcheck] {}: further mismatches are counted but not logged", this.name);
+            }
+        }
+
+        public long count(Mismatch kind) {
+            return this.counts[kind.ordinal()];
+        }
+
+        private long total() {
+            long sum = 0;
+            for (long n : this.counts) {
+                sum += n;
+            }
+            return sum;
+        }
+
+        private String summary() {
+            StringBuilder line = new StringBuilder(this.name).append(": ").append(this.total()).append(" checked");
+            for (Mismatch kind : Mismatch.values()) {
+                long n = this.counts[kind.ordinal()];
+                if (n > 0) {
+                    line.append(", ").append(kind.key()).append(' ').append(n);
+                }
+            }
+            return line.toString();
+        }
+
+        private void reset() {
+            Arrays.fill(this.counts, 0);
+        }
     }
 }
