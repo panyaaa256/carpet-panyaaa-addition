@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** {@code /panyaaa selfcheck [reset]}: shows or clears the counters of {@code optimizedRulesSelfCheck}. */
+/** {@code /panyaaa selfcheck [reset]}: shows or clears the counters of {@code parityOptimizations selfcheck}. */
 public class PanyaaaCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

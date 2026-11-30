@@ -1,7 +1,7 @@
 package com.panyaaa256.optimization.selfcheck;
 
 import com.panyaaa256.PanyaaaExtension;
-import com.panyaaa256.PanyaaaSetting;
+import com.panyaaa256.optimization.ParityOptimizations;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,8 +11,8 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * Counts how often an optimized computation agrees with the one it replaces while {@code optimizedRulesSelfCheck}
- * is on. Each comparison has a name such as {@code explosion/grid-lithium:actual}; the first mismatches of each
+ * Counts how often an optimized computation agrees with the one it replaces while {@code parityOptimizations}
+ * is {@code selfcheck}. Each comparison has a name such as {@code explosion/grid:actual}; the first mismatches of each
  * comparison are written to the log with the details needed to reproduce them.
  *
  * <p>Only the server thread records results, so no synchronization is needed.
@@ -28,7 +28,7 @@ public final class SelfCheck {
     }
 
     public static boolean enabled() {
-        return PanyaaaSetting.optimizedRulesSelfCheck;
+        return ParityOptimizations.selfCheck();
     }
 
     /** The counters of one comparison; keep the handle in a static field for comparisons made very often. */

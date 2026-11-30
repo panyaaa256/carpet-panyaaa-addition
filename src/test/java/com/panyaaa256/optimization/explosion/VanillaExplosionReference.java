@@ -16,8 +16,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Vanilla's {@code ServerExplosion.calculateExplodedPositions} copied as is, for the self-check only: with Lithium
- * installed the real vanilla code never runs, so this is what the vanilla mode is compared against.
+ * Vanilla's {@code ServerExplosion.calculateExplodedPositions} copied as is, so the unit tests can compare the grid's
+ * vanilla mode with it without a running server.
  */
 public final class VanillaExplosionReference {
 

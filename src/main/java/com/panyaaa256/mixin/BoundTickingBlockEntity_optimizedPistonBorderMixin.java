@@ -2,7 +2,7 @@ package com.panyaaa256.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.panyaaa256.PanyaaaSetting;
+import com.panyaaa256.optimization.ParityOptimizations;
 import com.panyaaa256.optimization.selfcheck.Mismatch;
 import com.panyaaa256.optimization.selfcheck.SelfCheck;
 import net.minecraft.core.BlockPos;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * {@code optimizedPistonBorderCheck}. Lithium redirects this call to a cached world border check, which registers
+ * The {@code piston-border} part of {@code parityOptimizations}. Lithium redirects this call to a cached world border check, which registers
  * a listener on the world border the first time each block entity ticks. A moving piston block entity lives for 2–3
  * ticks, so the registration is wasted; for those, vanilla's check (whose border test is a few comparisons) is used
  * directly. Lithium's cache returns what vanilla's check returns, so the result is the same either way.
@@ -36,7 +36,7 @@ public abstract class BoundTickingBlockEntity_optimizedPistonBorderMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunk;isTicking(Lnet/minecraft/core/BlockPos;)Z")
     )
     private boolean panyaaa$checkPistonDirectly(LevelChunk chunk, BlockPos pos, Operation<Boolean> original) {
-        if (!PanyaaaSetting.optimizedPistonBorderCheck || !(this.blockEntity instanceof PistonMovingBlockEntity)) {
+        if (!ParityOptimizations.pistonBorder() || !(this.blockEntity instanceof PistonMovingBlockEntity)) {
             return original.call(chunk, pos);
         }
         boolean direct = ((LevelChunkInvoker) chunk).panyaaa$isTicking(pos);
