@@ -17,8 +17,7 @@
     "ServerChunkCacheMixin",
     "ServerExplosion_optimizedGridMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerPlayerMixin",
-    "SimulationChunkTracker_optimizedTickingRangeMixin"
+    "ServerPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

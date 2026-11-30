@@ -20,7 +20,8 @@ import java.util.function.Predicate;
 
 /**
  * The {@code piston-entity-push} part of {@code parityOptimizations}: a moving block searches for entities to push (and, if sticky, to carry) every
- * tick. When no entity section near the moving block holds an entity, the search can only come back empty.
+ * tick. When no entity section near the moving block holds an entity, the search can only come back empty. Stays off
+ * with Lithium's {@code entity.fast_retrieval}; see {@link EntitySections}.
  */
 @Mixin(PistonMovingBlockEntity.class)
 public abstract class PistonMovingBlockEntity_optimizedEntityPushMixin {
@@ -33,7 +34,7 @@ public abstract class PistonMovingBlockEntity_optimizedEntityPushMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;")
     )
     private static List<Entity> panyaaa$skipCollidedSearch(Level level, Entity except, AABB box, Operation<List<Entity>> original) {
-        if (ParityOptimizations.pistonEntityPush() && EntitySections.certainlyEmpty(level, box)) {
+        if (ParityOptimizations.pistonEntityPush() && EntitySections.WORTH_CHECKING && EntitySections.certainlyEmpty(level, box)) {
             return SelfCheck.enabled() ? panyaaa$check(original.call(level, except, box), box) : new ArrayList<>();
         }
         return original.call(level, except, box);
@@ -45,7 +46,7 @@ public abstract class PistonMovingBlockEntity_optimizedEntityPushMixin {
     )
     private static List<Entity> panyaaa$skipStuckSearch(Level level, Entity except, AABB box, Predicate<? super Entity> selector,
                                                         Operation<List<Entity>> original) {
-        if (ParityOptimizations.pistonEntityPush() && EntitySections.certainlyEmpty(level, box)) {
+        if (ParityOptimizations.pistonEntityPush() && EntitySections.WORTH_CHECKING && EntitySections.certainlyEmpty(level, box)) {
             return SelfCheck.enabled() ? panyaaa$check(original.call(level, except, box, selector), box) : new ArrayList<>();
         }
         return original.call(level, except, box, selector);

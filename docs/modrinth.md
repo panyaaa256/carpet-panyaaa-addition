@@ -19,8 +19,8 @@ Carpet Panyaaa Addition is an extension for [Carpet](https://modrinth.com/mod/ca
 | `legacyRandomTickRange` | `false` | Limits random ticks, thunder and precipitation to chunks near players, as before 1.21.5 |
 | `serverSideHandRestock` | `false` | Refills the held stack on the server before it runs out |
 | `serverSideHandRestockThreshold` | `-1` | The remaining count that starts a refill. `-1` derives it from the ping, `0` disables refilling |
-| `parityOptimizations` | `false` | Speeds up explosions, the check whether a chunk may tick, and moving pistons, while keeping the results exactly the same as without this mod (vanilla, or Lithium when installed) |
-| `parityOptimizationsExclude` | `none` | Optimizations that `parityOptimizations` leaves off, separated by commas: `explosion`, `ticking-range`, `piston-entity-push`, `piston-border` |
+| `parityOptimizations` | `false` | Speeds up explosions and moving pistons, while keeping the results exactly the same as without this mod (vanilla, or Lithium when installed) |
+| `parityOptimizationsExclude` | `none` | Optimizations that `parityOptimizations` leaves off, separated by commas: `explosion`, `piston-entity-push`, `piston-border` |
 
 ## Requirements
 

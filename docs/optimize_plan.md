@@ -433,3 +433,70 @@ Stonecutterで1.21.11、26.1.2（26.1〜26.1.2）、26.2、26.3を1つのソー�
 | 26.3 | なし | 75回、不一致0件 | 64回、不一致0件 | 16回、不一致0件 | 約21万回、不一致0件 |
 
 - 起動の確認と、移植で壊れていないことの確認のための短いテスト。1時間のワールドイーターでの差分テストは、バージョンごとにまだ。
+
+## 1.21.11の本番サーバーでのJFR比較と調整（Nov 30, 2026）
+
+1.21.11の本番サーバー（ネザーのワールドイーター、Lithium 0.21.4）で、`parityOptimizations true`（18:59から20分）と`false`（19:27から17分、サーバーは再起動済み）を記録して比べた。ms/tickは平均tick時間にServer threadのサンプルの割合を掛けた推定値。
+
+| 最適化 | true | false | 差 |
+| --- | --- | --- | --- |
+| `explosion`（`calculateExplodedPositions`） | 3.02 | 5.61 | −2.6 |
+| `ticking-range`（`SimulationChunkTracker.getLevel`全体） | 1.32 | 1.33 | ±0 |
+| `piston-border`（`checkPistonDirectly`） | 0.18 | 0.34 | −0.16 |
+| `piston-entity-push`（`skipCollidedSearch`） | 0.32 | 0.22 | +0.10 |
+
+- 爆発の`hurtEntities`と`interactWithBlocks`は両方の記録で同じ重さで、爆発の回数は同程度だった。配列版で位置の計算は46%減った。
+- `true`の記録だけ、19:01:40から約2分間tickが3倍になった。young GCのコピー量は前後と同じなのに停止時間も4倍になっており、tickあたりの割り当て量も変わっていないので、マシン側でCPUが遅くなったものと見ている。比較からは外した。
+- 外しても`true`のほうが平均1.3ms遅い。`PalettedContainer.get`が0.80msから3.98msになり、爆発で減った分をほぼ打ち消した。増えたのは信号の読み出しや形の更新などバニラの呼び出し元で、同じ回路なのに15〜70倍になっている。仕事量の差では説明しにくく、再起動をまたいだJITの違いを疑っている。同じJVMのまま5分ごとにtrueとfalseを切り替える記録で確かめる。
+- `ticking-range`は、エンティティのループの分（0.18→0.01ms）が減ったが、`ChunkMap.tick`の分（0.56→0.74ms）が増えて相殺された。シミュレーション距離10ではプレイヤー1人あたり約625チャンクしか表に入らず、表がキャッシュとほぼ同じ大きさのため、と見ている。切り替えの記録で`parityOptimizationsExclude`を使って単独で確かめてから判断する。
+
+**調整：Lithiumの`entity.fast_retrieval`があるときはpiston-entity-pushを止める**
+
+- Lithiumの`entity.fast_retrieval`は、狭い範囲のエンティティ検索で`EntitySectionStorage.forEachAccessibleNonEmptySection`を差し替え、範囲内の区画を直接引く（1.21.11の0.21.4にも26.2の0.25.3にもある）。piston-entity-pushが省こうとしていた区画のたどり方は、Lithiumがあるともう動いていない。
+- そのため、範囲が空でも省けるのはリストを作る程度で、空でないときはLithiumと同じ区画をもう一度引くだけになる。ワールドイーターではピストンの周りにTNTやアイテムがあり、ほぼ毎回空でなかった（元の検索0.21msがそのまま残り、判定の分が上乗せされた）。
+- `EntitySections.WORTH_CHECKING`で、Lithiumのこのmixinが`EntitySectionStorage`に合わさったかを`@MixinMerged`で確かめ、合わさっていれば判定しない。Lithiumの設定でこのmixinを切っていれば、従来どおり動く。`@MixinMerged`を調べる処理は、1.21.11の爆発の判定と共通の`MergedMixins`にまとめた。
+- `runServer`で、1.21.11と26.3のLithiumありでログが出て判定が止まること、1.21.11のLithiumなしでは`piston-entity-push/skip:actual`が従来どおり数えられること（4回、不一致0件）を確かめた。
+
+## 1.21.11の本番サーバーでの切り替えテストとticking-rangeの削除（Nov 30, 2026）
+
+上の調整を入れたjarで、同じJVMのまま5分ごとに`parityOptimizations`を切り替えて記録した（20:58から40分）。順番は`false`→`true`→`false`→`true`→`false`→`true`→`true`かつ`parityOptimizationsExclude ticking-range`→`true`。切り替えた時刻はサーバーログから取った。tickが100msを超えた3回のラグ（後述）は除いて集計した。
+
+| 区間 | false | true | false | true | false | true | true（ticking-range除外） | true |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tick平均（ms） | 30.0 | 27.9 | 28.4 | 27.9 | 28.7 | 27.7 | 26.0 | 28.4 |
+| `calculateExplodedPositions` | 5.53 | 3.11 | 5.37 | 3.12 | 5.44 | 3.05 | 2.67 | 3.10 |
+| `SimulationChunkTracker.getLevel` | 1.44 | 1.61 | 1.42 | 1.54 | 1.44 | 1.46 | 1.41 | 1.66 |
+| piston-borderの判定（Lithiumの`cachedCanTickBlockEntity`、または`LevelChunk.isTicking`） | 0.32 | 0.06 | 0.24 | 0.08 | 0.33 | 0.07 | 0.12 | 0.06 |
+
+- 最初の`false`はJFRを始めた直後で、温まりきっていない可能性がある。2回目と3回目の`false`の平均は28.5ms、`true`は28.0ms。
+- `explosion`は、どの`true`の区間でも約2.3ms（43%）減った。前回の`PalettedContainer.get`の増え方は再現しなかった。`true`で増えたのは、グリッドがブロックを読む分の0.2msだけで、代わりに`traverseBlock`の分（0.13ms）がなくなっている。前回の差は再起動をまたいだJITの違いだったと判断した。
+- `piston-border`は約0.2ms減った。`piston-entity-push`は狙いどおり動かず、`moveCollidedEntities`は`true`でも`false`でも同じだった。
+- `ticking-range`は、`true`の4区間すべてで`getLevel`が`false`より重く、除外した区間では`false`と同じ値に戻った。前回の別々のJVMでの比較とあわせて、2回とも得にならなかった。
+- `setBlock`、`runBlockEvents`、`LevelTicks`も区間によって0.3〜0.5msずつ違うが、切り替えとは関係なく上下しているので、装置の動き方による揺れと見ている。
+- young GCの停止時間は、`false`で10〜12ms、`true`で5〜6ms。どの切り替えでも同じ差が出ており、爆発の計算で一時的なオブジェクトが減った分と見ている。
+- 21:05頃、21:23:30頃、21:30〜21:33に、tickが100msを超えるラグが3回あった。young GCのコピー量あたりの停止時間が2.2倍に延びていて、tickの中身もほぼ同じ比率で遅くなっていた。一番長い21:31〜21:33ではJITのコンパイルもほとんど起きていない。マシン側の減速と見ているが、3回とも（前回の記録の1回も）`true`の区間で起きているので、断定はしない。`false`の区間で同じラグが出れば確定できる。
+
+**ticking-rangeの削除**
+
+- 計測したのはワールドイーターで、エンティティとブロックイベントが多く、tickしてよいかの判定は普通のサーバーより頻繁に呼ばれる。ここで得にならないなら、ほかの場面でもほぼ得にならないと考えて、ticking-range（`ChunkLevelCache`と`SimulationChunkTracker`のmixin）を丸ごと消した。
+- シミュレーション距離10では、`SimulationChunkTracker.chunks`の表はもともとCPUのキャッシュに収まる大きさで、前に置いたキャッシュは、スレッドの確認やハッシュの計算の手間が増えるだけだった。マイクロベンチマークで速かったのは4万チャンクの表のときで、実際のサーバーの表はそれよりずっと小さかった。
+- `parityOptimizationsExclude`の選択肢から`ticking-range`がなくなった。`carpet.conf`に`ticking-range`を書いている場合は、読み込み時に値が受け付けられず、デフォルトの`none`になる。
+
+## 26.2のサーバーでの切り替えテスト（Nov 30, 2026）
+
+ticking-rangeを消したjarで、26.2のサーバー（ネザーのワールドイーター、Lithium 0.25.3、ParallelGC）でも同じJVMのまま5分ごとに切り替えた（22:10から30分）。1.21.11の記録でラグが`true`の区間だけに出たので、今回は`true`→`false`→`true`→`false`→`true`→`false`と`true`から始めた。1.21.11とは別のワールドなので、バージョンをまたいだ比較は目安にとどまる。JFRの開始直後と、4分ごとの全体GC（JFRのHeap Inspection、ParallelOldで1回400ms前後）の前後は除いて集計した。
+
+| 区間 | true | false | true | false | true | false |
+| --- | --- | --- | --- | --- | --- | --- |
+| tick平均（ms） | 29.5 | 28.5 | 28.2 | 29.2 | 28.0 | 27.7 |
+| `calculateExplodedPositions` | 3.21 | 3.42 | 2.95 | 3.61 | 2.98 | 3.52 |
+| young GCの停止時間（ms/回） | 4.2 | 8.5 | 3.9 | 8.3 | 4.5 | 8.6 |
+
+- tickの平均は`false`が28.5ms、`true`が28.5msで、差は見えなかった。最適化ごとの削減は合わせて約0.7msだが、`ItemEntity.tick`や`setBlock`などが区間ごとに±0.5msほど揺れており、その中に埋もれた。
+- `explosion`の削減は約0.47ms（13%）で、1.21.11の2.3msよりずっと小さい。`false`の計算が3.5msと、1.21.11の5.4msより軽いため。1.21.11のLithium 0.21.4では、`Long2FloatOpenHashMap.get`、`BlockPos.of`、`Long2ReferenceOpenHashMap.get`に合計約2.5msかかっていたが、0.25.3ではこれらが消えている。グリッドの処理（`ExplosionGrid.calculate`約3.0ms、そのうち`resistanceAt`の自身の時間が約1.9ms）は両バージョンでほぼ同じで、比べる相手が速くなった分だけ差が縮んだ。
+- 0.25.3には`block_raycast.skip_air`と`skip_air.no_air_counting`が加わっている。グリッドは`LithiumExplosionCompat`で空気の扱い（`skipAirBlocks`）を読み取って合わせているので、結果は変わらない（開発環境の差分テストでも不一致0件）。
+- `piston-border`は約0.22ms減った。Lithiumのワールドボーダーのキャッシュ（`cachedCanTickBlockEntity`、0.31ms）が、`checkPistonDirectly`の0.09msになった。
+- `piston-entity-push`は、0.25.3にも`entity.fast_retrieval`があるので止まっていた（ログに出ている）。`moveCollidedEntities`は`true`でも`false`でも同じ。
+- young GCの停止時間は、GCの方式が違っても`true`で半分になった。1.21.11と同じく、爆発の計算で一時的なオブジェクトが減った分と見ている。
+- 数分続くラグは、`true`から始めても出なかった。tickが延びたのは全体GCの瞬間だけで、`true`と`false`の両方で同じように起きている。1.21.11のラグはマシン側の減速だったという見方に近づいた。ただ、記録を始める前の22:07頃（`true`）に、10秒遅れの「Can't keep up」が出ている。ちょうどクライアントが切断したところで、同じPCでクライアントを動かしている影響かもしれない。
+- 26.2で爆発をさらに速くするには、グリッドの`resistanceAt`（光線の1歩ごとに配列を読む部分）自体を軽くする必要がある。光線の進め方から見直す話になるので、今は手を付けない。

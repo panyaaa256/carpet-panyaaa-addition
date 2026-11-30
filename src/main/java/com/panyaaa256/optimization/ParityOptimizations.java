@@ -19,7 +19,6 @@ public final class ParityOptimizations {
     /** One optimization each; the ids are what {@code parityOptimizationsExclude} takes and the self-check prints. */
     public enum Feature {
         EXPLOSION("explosion"),
-        TICKING_RANGE("ticking-range"),
         PISTON_ENTITY_PUSH("piston-entity-push"),
         PISTON_BORDER("piston-border");
 
@@ -41,7 +40,6 @@ public final class ParityOptimizations {
     private static Set<Feature> excluded = EnumSet.noneOf(Feature.class);
 
     private static boolean explosion;
-    private static boolean tickingRange;
     private static boolean pistonEntityPush;
     private static boolean pistonBorder;
 
@@ -50,10 +48,6 @@ public final class ParityOptimizations {
 
     public static boolean explosion() {
         return explosion;
-    }
-
-    public static boolean tickingRange() {
-        return tickingRange;
     }
 
     public static boolean pistonEntityPush() {
@@ -76,7 +70,6 @@ public final class ParityOptimizations {
 
     private static void update() {
         explosion = enabled && !excluded.contains(Feature.EXPLOSION);
-        tickingRange = enabled && !excluded.contains(Feature.TICKING_RANGE);
         pistonEntityPush = enabled && !excluded.contains(Feature.PISTON_ENTITY_PUSH);
         pistonBorder = enabled && !excluded.contains(Feature.PISTON_BORDER);
     }
