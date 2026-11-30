@@ -294,3 +294,39 @@ ServerReplayへの手入れはcarpet-panyaaa-additionのルールではなく、
 | M5 | 調査だけしておく候補と`optimizedRandomTickSampling`の再判断 | 条件を変えたJFRで重さを確かめてから |
 
 M2とM3は独立しているので、M1の後に並行して進められます。optimize-server-replay側の改善は別Modなので、いつでも並行できます。
+
+## 実装状況（Nov 30, 2026）
+
+M1〜M4のうち、`optimizedLightTaskSubmit`以外を実装しました。どれも単体テストとビルドまでで、ゲーム内での差分テスト（1時間で不一致0件）、ワールド比較、JFRのA→B→A計測はまだです。手順は`docs/verification.md`にまとめました。
+
+| 段階 | 状況 | 計画からの変更点 |
+| --- | --- | --- |
+| M1 | `optimizedRulesSelfCheck`、`/panyaaa selfcheck`、`tools/jfr/JfrTickBreakdown.java`、`docs/verification.md` | 集計スクリプトは2026-10-08 17:27の記録で計画の表の数値を再現（サンプル189,624件、平均28.9ms、p99 43.5ms） |
+| M2 | `optimizedExplosionGrid`（`false` / `lithium` / `vanilla`） | 下を参照 |
+| M3 | `optimizedTickingRangeCheck` | チャンクごとの使い回しではなく、書き戻し式の小さなキャッシュにした（下を参照） |
+| M4 | `optimizedPistonEntityPush`、`optimizedPistonBorderCheck` | `optimizedLightTaskSubmit`は着手せず（下を参照） |
+
+**optimizedExplosionGrid**
+
+- 26.2で動いているLithiumは0.25.3（`mc26.2-0.25.3-fabric`）で、これに合わせた。`-PwithLithium`を付けると`runServer`にLithiumが入る。
+- Lithiumとバニラは、光線の1歩の長さも違う。バニラは`0.3F`をdoubleに広げた値（0.30000001192…）、Lithiumは`0.3`を使う。まれに境目をかすめる光線で結果がずれるので、Lithiumが対バニラでStatisticalな理由がもう1つ増えた。合成したワールドでの400回の爆発では、ずれは0件だった。
+- `vanilla`モードは、合成したワールドでの400回の爆発（半径1〜8、12万件以上の位置）で、参照実装と並び順・乱数の消費まで一致した（`ExplosionGridTest`）。
+- Lithiumの空気の数え方（`skipAirBlocks`の0／1／2）は、Lithiumのフィールドをリフレクションで読む。形が違えばLithiumが無いものとして`vanilla`で動かす。
+- 対象はバニラの耐性計算（`ExplosionDamageCalculator`そのもの、または`getBlockExplosionResistance`と`shouldBlockExplode`を上書きしていないエンティティの`EntityBasedExplosionDamageCalculator`）だけ。ポータルを通ったTNTやウィザーの頭蓋骨などは元の処理に任せる。
+- セルフチェックは、Lithiumより後に動く優先度を探す代わりに、`explode()`の中の`calculateExplodedPositions`の呼び出しを丸ごと包んで比べる。`LegacyRandomSource`のシードを保存して、配列版2つと参照実装の後に毎回戻し、最後に元の処理を動かす。件数は`explode()`が返ってから比べる。
+
+**optimizedTickingRangeCheck**
+
+- `SimulationChunkTracker.getLevel`の`chunks.get`の前に、4096件の直接マップ式のキャッシュを置いた。`setLevel`のたびに該当する項目を書き直すので、キャッシュが表と食い違うことはなく、tickの区切りや世代番号での破棄は要らない。
+- 書き込み経路は`SimulationChunkTracker.setLevel`の1か所だけで、Lithiumはこのクラスに手を入れていない。
+- 4096件にした根拠（4万チャンクの表での簡易ベンチマーク）：参照するチャンクが約800までなら表の2.5〜3倍速く、約3000でもまだ速く、約1万では少し遅い。1024件では約3000で表より遅くなった。実際の効果はJFRで確かめる。
+
+**ピストン**
+
+- `optimizedPistonEntityPush`は、動くブロックが押すエンティティの検索に加えて、粘着ブロックで運ぶエンティティの検索（`moveStuckEntities`）にも効かせた。バニラは空の区画を見つけるのに、X座標が同じ列の区画をワールド全体のY・Zにわたってたどっているので、範囲内の数区画を直接引くだけで同じ答えが出る。
+- Lithiumがワールドボーダーに登録するリスナーは`WeakHashMap`で持たれていて、ボーダーが変わったときにまとめて消えるので、メモリーリークではなかった。`optimizedPistonBorderCheck`の効果は登録の手間を省くことだけ。
+
+**optimizedLightTaskSubmit（着手せず）**
+
+- `checkBlock`のタスクは、`retainData`や`updateChunkStatus`などと同じ`ChunkTaskDispatcher`の列に入り、`waitForPendingTasks`がそれまでのタスクの完了を待つ。`checkBlock`だけをtickの終わりまでためると、後から入ったタスクや待ち合わせとの順番が入れ替わり、チャンクの保存やクライアントへ送る明るさが変わりうる。
+- 順番を保つには、すべての投入を同じ場所でためて、待ち合わせの前に吐き出す必要があり、見込み（0.15〜0.3ms）に対して変更が大きい。光源エンジンの記録を取り直して、本当にスレッドを起こす処理が重いかを確かめてから判断する。
