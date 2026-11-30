@@ -52,5 +52,11 @@
   "carpet.rule.optimizedExplosionGrid.extra.2": "Only vanilla damage calculators and radius up to about 8; other explosions, Carpet optimizedTNT and explosionNoBlockDamage keep the original code",
   "carpet.rule.optimizedTickingRangeCheck.name": "optimizedTickingRangeCheck",
   "carpet.rule.optimizedTickingRangeCheck.desc": "Keeps a small cache of chunk ticking levels in front of the large map that every entity, block entity and block event checks",
-  "carpet.rule.optimizedTickingRangeCheck.extra.0": "vs vanilla: Parity, vs Lithium: Parity (the cache is updated whenever a level changes)"
+  "carpet.rule.optimizedTickingRangeCheck.extra.0": "vs vanilla: Parity, vs Lithium: Parity (the cache is updated whenever a level changes)",
+  "carpet.rule.optimizedPistonEntityPush.name": "optimizedPistonEntityPush",
+  "carpet.rule.optimizedPistonEntityPush.desc": "Moving blocks skip their per-tick entity search when no entity section near them holds an entity",
+  "carpet.rule.optimizedPistonEntityPush.extra.0": "vs vanilla: Parity, vs Lithium: Parity",
+  "carpet.rule.optimizedPistonBorderCheck.name": "optimizedPistonBorderCheck",
+  "carpet.rule.optimizedPistonBorderCheck.desc": "Moving piston block entities check the world border directly instead of registering a world border listener (only matters with Lithium)",
+  "carpet.rule.optimizedPistonBorderCheck.extra.0": "vs vanilla: Parity, vs Lithium: Parity"
 }

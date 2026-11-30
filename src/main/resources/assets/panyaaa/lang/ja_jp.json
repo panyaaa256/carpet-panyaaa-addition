@@ -52,5 +52,11 @@
   "carpet.rule.optimizedExplosionGrid.extra.2": "バニラの耐性計算を使う半径8程度までの爆発だけが対象です。それ以外の爆発と、Carpet の optimizedTNT・explosionNoBlockDamage が有効なときは元の処理のままです",
   "carpet.rule.optimizedTickingRangeCheck.name": "optimizedTickingRangeCheck",
   "carpet.rule.optimizedTickingRangeCheck.desc": "エンティティ・ブロックエンティティ・ブロックイベントごとに行う「tickしてよいチャンクか」の確認で、大きな表の前に小さなキャッシュを置きます",
-  "carpet.rule.optimizedTickingRangeCheck.extra.0": "対バニラ: Parity、対Lithium: Parity (レベルが変わるたびにキャッシュも更新します)"
+  "carpet.rule.optimizedTickingRangeCheck.extra.0": "対バニラ: Parity、対Lithium: Parity (レベルが変わるたびにキャッシュも更新します)",
+  "carpet.rule.optimizedPistonEntityPush.name": "optimizedPistonEntityPush",
+  "carpet.rule.optimizedPistonEntityPush.desc": "動くブロックが毎tick行うエンティティの検索を、近くのエンティティの区画が空なら省きます",
+  "carpet.rule.optimizedPistonEntityPush.extra.0": "対バニラ: Parity、対Lithium: Parity",
+  "carpet.rule.optimizedPistonBorderCheck.name": "optimizedPistonBorderCheck",
+  "carpet.rule.optimizedPistonBorderCheck.desc": "動いているピストンのブロックエンティティは、ワールドボーダーへのリスナー登録をせずに直接ボーダーを確認します (Lithium があるときだけ効果があります)",
+  "carpet.rule.optimizedPistonBorderCheck.extra.0": "対バニラ: Parity、対Lithium: Parity"
 }

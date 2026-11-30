@@ -99,4 +99,10 @@ public class PanyaaaSetting {
 
     @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
     public static boolean optimizedTickingRangeCheck = false;
+
+    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
+    public static boolean optimizedPistonEntityPush = false;
+
+    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
+    public static boolean optimizedPistonBorderCheck = false;
 }
