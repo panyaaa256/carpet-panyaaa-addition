@@ -1,5 +1,5 @@
 mod.id = "carpet-panyaaa-addition"
-mod.version = "1.0.0"
+mod.version = "1.0.1"
 mod.group = "com.panyaaa256"
 
 deps.fabric_loader = "0.20.1"

@@ -1,1 +1,1 @@
-Initial release, for Minecraft 1.21.11, 26.1–26.1.2, 26.2 and 26.3.
+Fixes the explosion part of `parityOptimizations` never running on Minecraft 1.21.11 servers. It looked up two methods by names that only exist in the development environment, so every TNT explosion fell back to the original code. It now finds them by their types, and logs a warning if that ever fails.
