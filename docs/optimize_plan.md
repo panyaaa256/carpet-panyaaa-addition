@@ -1,23 +1,30 @@
 # carpet-panyaaa-addition 最適化ルール追加計画
 
-Oct 8, 2026 · @panyaaa
+Oct 8, 2026 · @panyaaa（Nov 30, 2026 改訂：JFR `server-2026-10-08-172722` の解析結果を最優先に反映）
 
 ## 目的と前提
 
-carpet-panyaaa-additionに、JFR計測で判明したボトルネックを狙う`optimized*`ルールを追加し、ネザーのワールドイーター稼働時の平均ティック（現状35.7ms）を30ms前後まで下げることを目標にします。
+carpet-panyaaa-additionに、JFR計測で判明したボトルネックを狙う`optimized*`ルールを追加し、ネザーのワールドイーター稼働時の平均tick（最新の記録で28.9ms）を、結果を変えない（Parity）ルールだけで24〜25ms前後まで下げることを目標にします。
 
-**根拠にした計測**（同一ワールド・プレイヤーなし・約58分、19:49と20:50の記録）では、Server threadの時間の内訳は次のとおりでした。
+**根拠にした計測（最優先）**：`debug/server-2026-10-08-172722.jfr.xz`（同一ワールド・プレイヤーなし・約60分・平均tick 28.9ms、p50 28.3ms、p99 43.4ms）。Server threadのサンプル189,624件を集計し、ms/tickは「Server thread全体に占める割合×28.9ms」で概算しています。
 
-| 処理 | 1ティックあたり | 割合 |
-| --- | --- | --- |
-| TNTの爆発（Lithiumの光線計算） | 6.4 ms | 18% |
-| チャンクのティック（ランダムティック等＋管理） | 8.9 ms | 25% |
-| ブロックエンティティ（動くピストン） | 4.7 ms | 13% |
-| ブロックイベント（ピストンの伸縮） | 4.7 ms | 13% |
-| TNTの移動など | 3.1 ms | 9% |
-| アイテム | 2.8 ms | 8% |
-| 予約ティック（溶岩など） | 1.7 ms | 5% |
-| リプレイの記録（除外あり） | 0.36 ms | 1% |
+| 処理 | 割合 | ms/tick | 主な中身 |
+| --- | --- | --- | --- |
+| アイテム（`ItemEntity.tick`） | 18.6% | 5.4 | `Entity.tick` 7.1%、`noCollision` 3.7%、ブロックからの効果の判定 3.8% |
+| ブロックイベント | 15.2% | 4.4 | ほぼすべてピストンの`triggerEvent` |
+| TNTの爆発（`ServerExplosion.explode`） | 15.1% | 4.4 | 93%がLithiumのレイの計算（`collectBlocks`） |
+| ブロックエンティティ | 15.0% | 4.3 | 動いているピストン 11.3%、tickしてよいかの確認 2.4% |
+| TNTの爆発以外（移動など） | 12.5% | 3.6 | 移動、ブロックからの効果の判定 |
+| チャンクのtick | 4.4% | 1.3 | スポーン用チャンクの収集、`NaturalSpawner.createState`。ランダムtickは0件 |
+| 予約tick（溶岩など） | 3.5% | 1.0 | |
+| その他 | 14.8% | 4.3 | `ChunkMap.tick`（6.5%）など |
+
+処理をまたいで効いているもの：
+
+- **tickしてよい範囲の確認**（`SimulationChunkTracker.getLevel`の`Long2ByteOpenHashMap.get`）が合計8.4%（約2.4ms）。エンティティごと3.1%、`ChunkMap.tick`の中2.6%、ブロックエンティティごと2.4%、ブロックイベント0.3%。
+- ランダムtickのサンプルが0件なのは、`legacyRandomTickRange`が有効でプレイヤーがいないため、スポーン用チャンクが無く、ランダムtickが動いていないためと見られる。前回の計測のチャンクのtick（8.9ms）とは条件が違う。
+
+参考：前回の計測（19:49と20:50の記録、平均35.7ms）は、爆発6.4ms、チャンクのtick 8.9ms、ブロックエンティティ4.7ms、ブロックイベント4.7ms。見積もりは今回の記録を優先する。
 
 **ルールの基本方針**
 
@@ -32,34 +39,59 @@ carpet-panyaaa-additionに、JFR計測で判明したボトルネックを狙う
 
 ## 追加するルール一覧
 
-最初に入れるべきは`optimizedExplosionGrid`で、爆発処理（6.4ms）の3〜4割をParityを保ったまま削れる見込みです。効果はすべて推定で、実装後にJFRで確かめます。
+最優先は`optimizedExplosionGrid`と`optimizedTickingRangeCheck`の2つで、どちらもParityのまま1.5〜2msずつ削れる見込みです。効果はすべて推定で、実装後にJFRで確かめます。
 
-| 優先 | ルール名（仮） | 対象 | 見込み（ms/tick） | 対バニラ | 対Lithium |
+| 優先 | ルール名（仮） | 対象（今回の計測） | 見込み（ms/tick） | 対バニラ | 対Lithium |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `optimizedExplosionGrid` | Lithiumの爆発光線計算のハッシュ構造を配列に | 2〜2.5 | `vanilla`モードでParity | `lithium`モードでParity |
-| 2 | `optimizedBlockEntityTickCheck` | BEごとの「ティックしてよいか」確認をチャンク単位でキャッシュ | 約0.5 | Parity | Parity |
-| 3 | `optimizedPistonBorderCheck` | 動くピストンBEでLithiumのワールドボーダーキャッシュを作らない | 約0.35 | Parity | Parity |
-| 4 | `optimizedPistonEntityPush` | 押し出しのエンティティ検索を、空のセクションなら省略 | 最大0.3 | Parity | Parity |
-| 5 | `optimizedLightTaskSubmit` | 光源計算の依頼をまとめて渡す | 0.2〜0.4 | 要検証 | 要検証 |
-| 6 | `optimizedRandomTickSampling` | ランダムティックを二項分布で引く | 最大3 | Statistical | Statistical |
+| 1 | `optimizedExplosionGrid` | Lithiumのレイの計算（4.0ms）のチャンク検索と、表に無かったときの読み直し | 1.5〜2 | `vanilla`モードでParity | `lithium`モードでParity |
+| 2 | `optimizedTickingRangeCheck` | エンティティ・ブロックエンティティ・ブロックイベントごとのtickしてよい範囲の確認（2.4ms） | 1.5〜2 | Parity | Parity |
+| 3 | `optimizedPistonEntityPush` | 動くブロックのエンティティ検索（0.30ms） | 最大0.3 | Parity | Parity |
+| 4 | `optimizedPistonBorderCheck` | 動くピストンBEでのワールドボーダーのリスナー登録（0.27ms） | 約0.25 | Parity | Parity |
+| 5 | `optimizedLightTaskSubmit` | 明るさの計算の依頼（`checkBlock` 0.53ms、うちスレッドを起こす処理0.15ms） | 0.15〜0.3 | 要検証 | 要検証 |
+| 保留 | `optimizedRandomTickSampling` | ランダムtick（今回の記録では0件） | 今回の条件では0 | Statistical | Statistical |
 | — | （optimize-server-replay側） | リプレイのバッチ投入、区切りのストリーミング | 全記録時に0.5〜3.6 | Cosmetic | Cosmetic |
 
 参考：Lithiumの爆発処理自体は、対バニラでStatisticalです（壊す候補の並び順と、空気を外すことによるシャッフルの乱数消費が違う）。
 
-1〜5をすべて入れてParityの範囲で約3.5〜4ms、6を加えると最大で約7msの改善を見込んでいます。
+1〜5をすべて入れて、Parityの範囲で約3.7〜4.8msの改善を見込んでいます。
+
+**今回の計測で外した・下げたもの**
+
+- 爆発のドロップをまとめる処理（`addOrAppendStack`）：30サンプル（0.016%）で効果なし。
+- 爆発のエンティティへの影響（`hurtEntities`）の使い回し：0.5%（0.15ms）。ワールドイーターでは同じ位置で爆発しないので効かない。
+- 液体の中での爆発の省略：ワールドイーターのTNTは水の中で爆発しないので効かない。
+- `optimizedRandomTickSampling`：今回の条件ではランダムtickが動いていないため保留。`legacyRandomTickRange`を使わない環境やプレイヤーがいる環境で測り直してから判断する。
 
 ## optimizedExplosionGrid（爆発の配列化）
 
-Lithiumの`block_raycast`と同じ結果を、ハッシュ構造4つを配列に置き換えた自前実装で計算し、`calculateExplodedPositions`の先頭で結果を返します。爆発処理の約半分を占めていたハッシュの検索・登録・再ハッシュが、配列の読み書きになります。
+Lithiumの`block_raycast`と同じ結果を、配列とセクションのキャッシュを使った自前実装で計算し、`calculateExplodedPositions`の先頭で結果を返します。
 
-**置き換えるもの**
+**今回の計測でのレイの計算の内訳**（`collectBlocks`、14.0%・約4.0ms）
+
+| 処理 | 割合 | ms/tick | 配列化で |
+| --- | --- | --- | --- |
+| `performRayCast`自身（1歩ずつ進めるループと表の照合） | 4.2% | 1.2 | 照合が番号の計算になり、一部減る |
+| `traverseBlock` → `Level.getChunk` → `ServerChunkCache.getChunk` | 3.6% | 1.0 | `LevelChunkSection[27]`から直接引くので、ほぼ0になる |
+| `BlockPos.of`（壊すブロックの一覧を作り直す部分） | 3.4% | 1.0 | 要確認（下を参照） |
+| `PalettedContainer.get`（ブロックの読み取り） | 1.3% | 0.37 | 同じブロックは1回だけ読むので、大半が減る |
+| `tryMarkBlockForDestruction`と`LongOpenHashSet.add` | 0.7% | 0.2 | ほぼ変わらない |
+| 耐性の計算 | 0.1% | ほぼ0 | — |
+
+- 動いているLithium（26.2版）には、すでにレイ同士で共有する512件の表（`DirectMappedExplosionBlockCache`、スタックに`initCaches`・`ThreadLocal.get`・`Arrays.fill`が出る）が入っている。一方、`Long2FloatOpenHashMap`などのハッシュの表はスタックに1件も出てこない。
+- 残っている一番大きな無駄は、表に無かったときに毎回`level.getChunk`を呼ぶこと。空の区画ではブロックを読む処理が飛ばされても`getChunk`は呼ばれ、チャンクの境目にかかる爆発ではレイごとにチャンクを行き来するので、直前の1チャンク分の記憶が役に立たない。
+- `BlockPos.of`の約1.0msは、割り当ての記録では爆発の中で`BlockPos.of`がほとんど割り当てをしていないため、隣のループ（`LongOpenHashSet`を順に取り出す処理）のサンプルが付いている可能性がある。実装後に測り直して確かめる。
+
+**置き換えるもの**（動いているLithiumの構造）
 
 | Lithiumの構造 | 役割 | 置き換え先 |
 | --- | --- | --- |
-| `Long2FloatOpenHashMap cachedResistances` | 耐性のキャッシュ | `float[] resistance`＋`int[] seenGen` |
-| `Long2ReferenceOpenHashMap cachedBlockStates` | ブロック状態のキャッシュ | `BlockState[] states` |
-| `LongOpenHashSet explodedPositions` | 空気を含む件数（`explode()`の戻り値） | `int[] explodedGen`＋カウンタ |
+| `long[] directMappedTags`＋`BlockState[] directMappedStates`＋`float[] directMappedResistances`（512件、`HashCommon.mix`で番号を決める） | 耐性とブロック状態のキャッシュ（約85%ヒット） | `float[] resistance`＋`BlockState[] states`＋`int[] seenGen`（爆心からのずれで番号を決める、100%ヒット） |
+| `level.getChunk`＋直前の1チャンク | チャンクの検索 | `LevelChunkSection[27]` |
+| `LongOpenHashSet explodedAirPositions` | 空気を含む件数（`explode()`の戻り値） | `int[] explodedGen`＋カウンタ |
 | `LongOpenHashSet touched` | 壊す候補 | `int[] touchedGen`＋`LongArrayList touchedOrder` |
+
+- Lithiumの512件の表は耐性とブロック状態を覚えるだけで、`shouldBlockExplode`はヒットしても毎回呼ぶので、表のヒット率は結果に影響しない。配列版でも結果は変わらない。
+- 配列は一辺17前後（TNTで約4900件）になり、Lithiumの512件（L1キャッシュに収まる大きさ）より大きい。ヒット率が上がっても速くなるとは限らないので、JFRで確かめる。
 
 **範囲と番号の計算**
 
@@ -123,47 +155,62 @@ public abstract class ServerExplosion_optimizedGridMixin {
 - Lithiumが入っていない、または`world.explosions.block_raycast`が無効な環境では、`lithium`モードの基準が存在しないので、起動時に検出して`vanilla`モードで動かし、そのことをログに出す。
 - `explode()`の戻り値はパケットのブロック件数（パーティクル）に使われると推定されるので、件数も合わせる。用途は実装時にソースで確認する。
 
-## ブロックエンティティとピストンのルール
+## optimizedTickingRangeCheck（tickしてよい範囲の確認）
 
-ピストン関連（約9.4ms）のうち、置き換えと更新通知の本体は触らず、その周りの確認とキャッシュのコスト（合計約1.2〜1.5ms）だけを削ります。どれもParityです。
+旧案の`optimizedBlockEntityTickCheck`（ブロックエンティティだけ、約0.5ms）を、エンティティとブロックイベントまで広げたものです。
 
-**optimizedBlockEntityTickCheck（約0.5ms）**
+**対象**（いずれも`SimulationChunkTracker.getLevel`の`Long2ByteOpenHashMap.get`）
 
-- 対象：Lithiumの`optimizedShouldTick`経由で、BEごとに`ChunkTicketManager`の`Long2ByteOpenHashMap`を引いている処理（Server threadの1.6%）。
-- 方法：`tickBlockEntities`の開始時に小さな`Long2ByteOpenHashMap`（チャンク座標→判定結果）を用意し、チャンクごとに1回だけ判定して使い回す。終了時に`clear()`。
-- 根拠：チケットのレベルはチャンク管理の更新でまとめて反映されるので、BEの処理中は変わらない。実装前に、BEの処理中にチケットを即時反映する経路がないかソースで確認する。
-- 差し込み先：Lithiumの差し替えと競合しないよう、下層の`ServerLevel.``shouldTickBlocksAt(long)（class_3218.method_39425、名前はマッピングで要確認`）に`@WrapMethod`で差し込む。
+| 呼び出し元 | 割合 | ms/tick |
+| --- | --- | --- |
+| エンティティごとの`DistanceManager.inEntityTickingRange`（`ServerLevel.tick`のエンティティのループ） | 3.1% | 0.90 |
+| `ChunkMap.tick`の中の`inEntityTickingRange` | 2.6% | 0.75 |
+| ブロックエンティティごとの`inBlockTickingRange`（Lithiumの`optimizedShouldTick`経由） | 2.4% | 0.70 |
+| ブロックイベントの`shouldTickBlocksAt` | 0.3% | 0.08 |
 
-**optimizedPistonBorderCheck（約0.35ms）**
+- 1回あたりが重いのは、大きなハッシュの表を引いてメモリーの読み込みを待っているためと見ている。同じ大きさのハッシュの表を新しく作っても速くならないので、判定結果はチャンク（またはエンティティの区画）にもたせるか、小さな表に限る。
+- 方法：`DistanceManager.inEntityTickingRange`と`inBlockTickingRange`に`@WrapMethod`で差し込み、チャンクごとに1回だけ判定して使い回す。Lithiumの差し替えより下層なので、Lithium経由の呼び出しにも効く。
+- 使い回してよい条件：`SimulationChunkTracker`のレベルが変わっていないこと。レベルは`DistanceManager`の更新でまとめて反映されるが、爆発がまだ読み込まれていないチャンクに届くと、`getChunk`からチケットが追加され、エンティティの処理中に更新が走ることがある（今回のスタックにも`createChunkLoadTicket`が出ている）。そのため、tickの区切りでの破棄だけでなく、トラッカーのレベルが変わったら世代番号を進めて破棄する。
+- 実装前に確認：トラッカーのレベルを書き換える経路（`ChunkTracker`の`setLevel`など）をすべて押さえられるか。
 
-- 対象：Lithiumの`cachedCanTickBlockEntity`が、BEごとにワールドボーダーへリスナーを登録する処理（`startWorldBorderCaching`、Server threadの0.8〜1.0%）。
-- 方法：`PistonMovingBlockEntity`のときだけ、キャッシュを作らず`WorldBorder.isWithinBounds`を直接呼ぶ。動くピストンのBEは2〜3ティックで消えるので、準備が毎回無駄になっている。
-- 実装前に確認：Lithiumが登録したリスナーをBEの削除時に外しているか。外していなければメモリーリークで、このルールがその対策にもなる。
+## ピストンとその他のルール
+
+ピストン関連（ブロックイベント4.4ms＋ブロックエンティティ3.3ms）のうち、置き換えと更新通知の本体は触らず、その周りの確認とキャッシュのコストだけを削ります。どれもParityです。
 
 **optimizedPistonEntityPush（最大0.3ms）**
 
-- 対象：動くブロックが毎ティック行うエンティティ検索（`PistonMovingBlockEntity.moveCollidedEntities`内の`getEntities`、Server threadの0.9%）。
+- 対象：動くブロックが毎ティック行うエンティティ検索（`PistonMovingBlockEntity.moveCollidedEntities`全体で0.54ms、うち`getEntities`が0.30ms）。
 - 方法：検索範囲がかかるエンティティのセクション（`EntitySectionStorage`）がすべて空なら、検索せず空のリストを返す。結果は必ず同じ。
-- TNTやアイテムが近くにいる場合は効果が小さいので、優先度は低め。
+- TNTやアイテムが近くにいる場合は効果が小さい。
 
-**optimizedLightTaskSubmit（0.2〜0.4ms、要検証）**
+**optimizedPistonBorderCheck（約0.25ms）**
 
-- 対象：`setBlockState`のたびに`ThreadedLevelLightEngine.checkBlock`がタスクを投入し、そのたびに`ForkJoinPool.signalWork`でスレッドを起こしている処理。
+- 対象：Lithiumの`cachedCanTickBlockEntity`（0.40ms）のうち、BEごとにワールドボーダーへリスナーを登録する処理（`addSimpleListenerOnce`、0.27ms）。
+- 方法：`PistonMovingBlockEntity`のときだけ、キャッシュを作らず`WorldBorder.isWithinBounds`を直接呼ぶ。動くピストンのBEは2〜3ティックで消えるので、準備が毎回無駄になっている。
+- 実装前に確認：Lithiumが登録したリスナーをBEの削除時に外しているか。外していなければメモリーリークで、このルールがその対策にもなる。
+
+**optimizedLightTaskSubmit（0.15〜0.3ms、要検証）**
+
+- 対象：`setBlockState`のたびに`ThreadedLevelLightEngine.checkBlock`がタスクを投入し（0.53ms）、そのたびに`ForkJoinPool.signalWork`でスレッドを起こしている処理（0.15ms）。
 - 方法：同じティック内の依頼を順番どおりにため、ティックの区切りでまとめて渡す。
 - リスク：光源の結果を同じティック内で読む処理があると結果が変わる。光源エンジンの実行タイミング（`runUpdates`）との関係を調べてから着手する。
 
+**調査だけしておく候補**
+
+- `ServerEntity.sendChanges`（`ChunkMap.tick`の中、3.0%・0.86ms）：プレイヤーがいないのに、エンティティの変化を送る準備をしている。見ている人がいないときに省けるかを調べる。後でプレイヤーが来たときに送る内容が変わらないことが条件。
+- `NaturalSpawner.createState`と`ChunkMap.collectSpawningChunks`（合わせて約1.1ms）：プレイヤーがいないときも全チャンクを回っている。
+- このmodの`legacyRandomTickRange`は、`tickChunks`の中で`collectSpawningChunks`をもう一度呼んでいる（0.06ms）。バニラが集めた一覧を使い回せば消せる。
+- アイテム（5.4ms）とTNTの移動（3.6ms）は最も重いが、移動と当たり判定の本体なので、結果を変えずに大きく削るのは難しい。
+
 ## 乱数列が変わるルール（Statistical）
 
-乱数の並びが変わる最適化は、説明文の先頭に「乱数列がバニラと異なる」と書き、`EXPERIMENTAL`カテゴリにも入れてParityのルールとはコマンド上でも区別します。初期は次の1つだけを扱います。
+乱数の並びが変わる最適化は、説明文の先頭に「乱数列がバニラと異なる」と書き、`EXPERIMENTAL`カテゴリにも入れてParityのルールとはコマンド上でも区別します。
 
-**optimizedRandomTickSampling（最大約3ms）**
+**optimizedRandomTickSampling（保留）**
 
-- 対象：`ServerLevel.tickChunk`のランダムティック（ランダムティックとその周辺で約4.4ms）。全体で最も重いメソッド（パレットからのブロック取得）の多くがここから呼ばれている。
-- 方法：セクションのランダムティック対象ブロック数をkとすると、`randomTickSpeed`回の試行で当たる回数は二項分布 B(n, k/4096) に従う。当たりの回数だけを乱数で決め、対象ブロックの位置一覧から直接選ぶ。
-- 必要なもの：セクションごとの「対象ブロックの位置一覧」。`setBlockState`で差分更新し、セクションの読み込み時に作る。ワールドイーターは書き換えが多いので、更新コストも計測対象にする。
-- 変わらないもの：各ブロックがランダムティックされる確率、つまり作物の成長速度や氷の融解などの期待値。
-- 変わるもの：ワールドの乱数の消費回数。同じティック内で同じブロックが2回選ばれる確率は、重複ありで引けばバニラと同じにできる。
-- 注意：液体のランダムティック（溶岩の延焼など）も同じ抽選で行われるので、ブロックと液体で別々に一覧を持つか、両方をまとめた一覧にする。
+- 今回の記録ではランダムtickのサンプルが0件だった（`legacyRandomTickRange`が有効で、プレイヤーがいないため）。ワールドイーターをこの条件で動かす限り効果はない。
+- `legacyRandomTickRange`を使わない環境やプレイヤーがいる環境で測り直し、ランダムtickが重い場合に着手する。
+- 方法と注意点は旧案のとおり：セクションのランダムティック対象ブロック数をkとして、`randomTickSpeed`回の試行で当たる回数を二項分布 B(n, k/4096) で引き、対象ブロックの位置一覧から直接選ぶ。位置一覧は`setBlockState`で差分更新する。ブロックと液体で別々に一覧を持つか、両方をまとめた一覧にする。
 
 除外した候補：アイテムのまとめ範囲の拡大、エンティティの活性化範囲、光線の本数の削減は、装置の効率や動作が変わるので入れません。
 
@@ -191,7 +238,7 @@ ServerReplayへの手入れはcarpet-panyaaa-additionのルールではなく、
 
 | 相手 | 影響するルール | 対応 |
 | --- | --- | --- |
-| Lithium 0.21.4 | 爆発、BEの確認 | 起動時に対象のLithiumオプション（`mixin.world.explosions.block_raycast`など）が有効かを確認し、前提が崩れていればそのルールを無効化してログに出す |
+| Lithium 0.21.4 | 爆発、tickしてよい範囲の確認 | 起動時に対象のLithiumオプション（`mixin.world.explosions.block_raycast`など）が有効かを確認し、前提が崩れていればそのルールを無効化してログに出す |
 | Carpet `optimizedTNT` | 爆発 | 有効なら何もしない（Carpetに譲る） |
 | TIS `optimizedTNTHighPriority` | 爆発 | 優先度900で先に切り上げるので、上と同じく譲る |
 | TIS `tntRandomRange` | 爆発 | 優先度800でワールドの乱数を差し替える。爆発は`level.random`をその場で読むので、そのまま共存できる |
@@ -219,7 +266,7 @@ ServerReplayへの手入れはcarpet-panyaaa-additionのルールではなく、
 - 比較の組み合わせ：1と実際の処理（Lithium）、2と参照実装、それに参照実装とLithium。最後の組み合わせで、Lithium自体がバニラとどうずれているかも実測できる。
 - ずれの分類：「壊すブロックの集合が違う」「集合は同じで並び順だけ違う」「並び順も同じで、空気の数（シャッフルの乱数消費）だけ違う」「`explode()`の件数だけ違う」の4種類で数え、`/panyaaa selfcheck`で組み合わせごとの件数を表示する。
 - 実装時の確認事項：同じ`RETURN`でLithiumの処理より後に動く優先度になっているか。ワールドの乱数のシードを取り出して戻す方法（リフレクションが必要になる可能性がある）。
-- BEの確認：キャッシュの結果と、毎回引いた結果を比べる。
+- tickしてよい範囲の確認：使い回した結果と、毎回引いた結果を比べる。
 - 不一致が出たら、座標・光線の番号・両方の値をログに出す。ワールドイーターを1時間動かして不一致0件を合格とする。
 
 **2. ワールド比較（全体の挙動）**
@@ -238,6 +285,12 @@ ServerReplayへの手入れはcarpet-panyaaa-additionのルールではなく、
 
 ## 実装順序とマイルストーン
 
-&#91;embedded content: 実装の段階 · 5段階と次に進む条件\]
+| 段階 | 内容 | 次に進む条件 |
+| --- | --- | --- |
+| M1 | 検証の枠組み（`optimizedRulesSelfCheck`、ワールド比較の手順、JFRの集計スクリプト） | 何もしないルールで差分0件、JFRの集計が今回の数値を再現できる |
+| M2 | `optimizedExplosionGrid`（`vanilla`モード→`lithium`モード） | 1時間で不一致0件、爆発のmsが1ms以上減る。`BlockPos.of`の本当の重さも確認する |
+| M3 | `optimizedTickingRangeCheck` | 1時間で不一致0件、範囲の確認のmsが半分以下になる |
+| M4 | `optimizedPistonEntityPush`、`optimizedPistonBorderCheck`、`optimizedLightTaskSubmit` | ルールごとに不一致0件、対象のmsが見込みの半分以上減る |
+| M5 | 調査だけしておく候補と`optimizedRandomTickSampling`の再判断 | 条件を変えたJFRで重さを確かめてから |
 
-M1の検証の枠組みを先に作り、効果が最も大きいM2を次に入れます。M4は別ModなのでM2、M3と並行して進められます。
+M2とM3は独立しているので、M1の後に並行して進められます。optimize-server-replay側の改善は別Modなので、いつでも並行できます。
