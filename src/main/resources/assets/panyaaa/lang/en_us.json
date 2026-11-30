@@ -44,5 +44,10 @@
   "carpet.rule.optimizedRulesSelfCheck.name": "optimizedRulesSelfCheck",
   "carpet.rule.optimizedRulesSelfCheck.desc": "Debug: runs the original code next to each enabled optimized* rule and counts mismatches. The game keeps using the original result. See /panyaaa selfcheck",
   "panyaaa.commands.selfcheck.empty": "Nothing has been checked yet (enable optimizedRulesSelfCheck and an optimized* rule)",
-  "panyaaa.commands.selfcheck.reset": "Self-check counters cleared"
+  "panyaaa.commands.selfcheck.reset": "Self-check counters cleared",
+  "carpet.rule.optimizedExplosionGrid.name": "optimizedExplosionGrid",
+  "carpet.rule.optimizedExplosionGrid.desc": "Computes the blocks an explosion destroys with a cube of arrays instead of hash tables and chunk lookups",
+  "carpet.rule.optimizedExplosionGrid.extra.0": "lithium: same result as Lithium's block raycast (vs Lithium: Parity, vs vanilla: Statistical like Lithium). Runs as vanilla without Lithium",
+  "carpet.rule.optimizedExplosionGrid.extra.1": "vanilla: same result as vanilla (vs vanilla: Parity, vs Lithium: Statistical)",
+  "carpet.rule.optimizedExplosionGrid.extra.2": "Only vanilla damage calculators and radius up to about 8; other explosions, Carpet optimizedTNT and explosionNoBlockDamage keep the original code"
 }

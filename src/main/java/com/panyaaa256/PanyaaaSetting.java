@@ -4,7 +4,10 @@ import carpet.api.settings.CarpetRule;
 import carpet.api.settings.Rule;
 import carpet.api.settings.RuleCategory;
 import carpet.api.settings.Validator;
+import com.panyaaa256.optimization.explosion.ExplosionGridMode;
+import com.panyaaa256.optimization.explosion.LithiumExplosionCompat;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 
 public class PanyaaaSetting {
 
@@ -73,4 +76,24 @@ public class PanyaaaSetting {
 
     @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
     public static boolean optimizedRulesSelfCheck = false;
+
+    private static class ExplosionGridValidator extends Validator<ExplosionGridMode> {
+        @Override
+        public ExplosionGridMode validate(CommandSourceStack source, CarpetRule<ExplosionGridMode> currentRule, ExplosionGridMode newValue, String string) {
+            if (newValue == ExplosionGridMode.LITHIUM && !LithiumExplosionCompat.available()) {
+                String message = "Lithium's world.explosions.block_raycast is not active, so optimizedExplosionGrid lithium runs as vanilla";
+                PanyaaaExtension.LOGGER.warn(message);
+                if (source != null) {
+                    source.sendSuccess(() -> Component.literal(message), false);
+                }
+            }
+            return newValue;
+        }
+    }
+
+    @Rule(
+            categories = {PANYAAA, RuleCategory.OPTIMIZATION},
+            validators = ExplosionGridValidator.class
+    )
+    public static ExplosionGridMode optimizedExplosionGrid = ExplosionGridMode.FALSE;
 }

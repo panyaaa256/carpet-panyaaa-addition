@@ -4,8 +4,11 @@
   "package": "com.panyaaa256.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "EntityBasedExplosionDamageCalculatorAccessor",
+    "LegacyRandomSourceAccessor",
     "PlayerCommandMixin",
     "ServerChunkCacheMixin",
+    "ServerExplosion_optimizedGridMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerMixin"
   ],
