@@ -50,27 +50,6 @@ When you raise Lithium, check that the explosion grid still matches it (`docs/ve
 ./gradlew "Reset active project"              # before committing
 ```
 
-## Release
-
-Write the notes for this release in `CHANGELOG.md`, raise `mod.version`, then:
-
-```sh
-git tag v<version>
-git push origin main v<version>
-```
-
-The tag creates a GitHub Release, uploads to Modrinth, updates the Modrinth page from `.github/modrinth/project.json` and `docs/modrinth.md`, and posts to Discord.
-
-To update only the Modrinth page, run the `modrinth-page` workflow from the Actions tab. It uses the files on the branch you choose.
-
-| Repository setting | Value |
-|---|---|
-| variable `MODRINTH_PROJECT_ID` | Modrinth project ID. Until set, only the GitHub Release is made |
-| secret `MODRINTH_TOKEN` | Token with Create, Read, Write versions and Read, Write projects |
-| secret `DISCORD_WEBHOOK_URL` | Optional |
-
-Create the Modrinth project before the first upload.
-
 ## License
 
 [MIT](LICENSE)
