@@ -31,7 +31,7 @@ class ParityOptimizationsTest {
     void idsAreSplitOnCommasAndSpaces() {
         assertEquals(EnumSet.of(Feature.EXPLOSION, Feature.PISTON_BORDER), ParityOptimizations.parseExcluded("explosion,piston-border"));
         assertEquals(EnumSet.of(Feature.EXPLOSION, Feature.PISTON_BORDER), ParityOptimizations.parseExcluded("piston-border, explosion"));
-        assertEquals(EnumSet.of(Feature.TICKING_RANGE), ParityOptimizations.parseExcluded("Ticking-Range"));
+        assertEquals(EnumSet.of(Feature.PISTON_BORDER), ParityOptimizations.parseExcluded("Piston-Border"));
     }
 
     @Test
@@ -53,18 +53,16 @@ class ParityOptimizationsTest {
     void falseTurnsEverythingOff() {
         ParityOptimizations.setEnabled(false);
         assertFalse(ParityOptimizations.explosion());
-        assertFalse(ParityOptimizations.tickingRange());
         assertFalse(ParityOptimizations.pistonEntityPush());
         assertFalse(ParityOptimizations.pistonBorder());
     }
 
     @Test
     void trueTurnsOnEverythingNotExcluded() {
-        ParityOptimizations.setExcluded(EnumSet.of(Feature.TICKING_RANGE));
+        ParityOptimizations.setExcluded(EnumSet.of(Feature.PISTON_ENTITY_PUSH));
         ParityOptimizations.setEnabled(true);
         assertTrue(ParityOptimizations.explosion());
-        assertFalse(ParityOptimizations.tickingRange());
-        assertTrue(ParityOptimizations.pistonEntityPush());
+        assertFalse(ParityOptimizations.pistonEntityPush());
         assertTrue(ParityOptimizations.pistonBorder());
     }
 
@@ -73,7 +71,7 @@ class ParityOptimizationsTest {
         ParityOptimizations.setEnabled(true);
         ParityOptimizations.setExcluded(EnumSet.of(Feature.EXPLOSION));
         assertFalse(ParityOptimizations.explosion());
-        assertTrue(ParityOptimizations.tickingRange());
+        assertTrue(ParityOptimizations.pistonBorder());
         ParityOptimizations.setExcluded(EnumSet.noneOf(Feature.class));
         assertTrue(ParityOptimizations.explosion());
     }

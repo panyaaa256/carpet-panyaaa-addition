@@ -43,11 +43,11 @@
   "panyaaa.commands.customload.query.none": "Chunk [%s, %s] in %s is not force-loaded",
   "carpet.rule.parityOptimizations.name": "parityOptimizations",
   "carpet.rule.parityOptimizations.desc": "Turns on optimizations that keep the result exactly the same as without this mod (vanilla, or Lithium when installed)",
-  "carpet.rule.parityOptimizations.extra.0": "true: speeds up the blocks an explosion destroys, the check whether a chunk may tick, and the entity search and world border check of moving pistons",
+  "carpet.rule.parityOptimizations.extra.0": "true: speeds up the blocks an explosion destroys and the entity search and world border check of moving pistons",
   "carpet.rule.parityOptimizations.extra.1": "Explosions reproduce Lithium's block raycast when it is active and vanilla otherwise. Custom damage calculators, radius over about 8, Carpet optimizedTNT and explosionNoBlockDamage keep the original code",
   "carpet.rule.parityOptimizationsExclude.name": "parityOptimizationsExclude",
   "carpet.rule.parityOptimizationsExclude.desc": "Optimizations parityOptimizations leaves off, separated by commas, to measure or isolate them one by one",
-  "carpet.rule.parityOptimizationsExclude.extra.0": "none, or any of explosion, ticking-range, piston-entity-push, piston-border",
+  "carpet.rule.parityOptimizationsExclude.extra.0": "none, or any of explosion, piston-entity-push, piston-border",
   "panyaaa.commands.selfcheck.empty": "Nothing has been checked yet (set parityOptimizations to true)",
   "panyaaa.commands.selfcheck.reset": "Self-check counters cleared"
 }

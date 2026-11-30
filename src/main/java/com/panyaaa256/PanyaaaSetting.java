@@ -101,12 +101,12 @@ public class PanyaaaSetting {
 
         @Override
         public String description() {
-            return "none, or any of explosion, ticking-range, piston-entity-push, piston-border separated by commas";
+            return "none, or any of explosion, piston-entity-push, piston-border separated by commas";
         }
     }
 
     @Rule(
-            options = {"none", "explosion", "ticking-range", "piston-entity-push", "piston-border"},
+            options = {"none", "explosion", "piston-entity-push", "piston-border"},
             categories = {PANYAAA, RuleCategory.OPTIMIZATION},
             strict = false,
             validators = ParityOptimizationsExcludeValidator.class
