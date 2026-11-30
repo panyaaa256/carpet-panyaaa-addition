@@ -6,7 +6,7 @@ Oct 8, 2026 · @panyaaa（Nov 30, 2026 改訂：JFR `server-2026-10-08-172722` �
 
 carpet-panyaaa-additionに、JFR計測で判明したボトルネックを狙う`optimized*`ルールを追加し、ネザーのワールドイーター稼働時の平均tick（最新の記録で28.9ms）を、結果を変えない（Parity）ルールだけで24〜25ms前後まで下げることを目標にします。
 
-**根拠にした計測（最優先）**：`debug/server-2026-10-08-172722.jfr.xz`（同一ワールド・プレイヤーなし・約60分・平均tick 28.9ms、p50 28.3ms、p99 43.4ms）。Server threadのサンプル189,624件を集計し、ms/tickは「Server thread全体に占める割合×28.9ms」で概算しています。
+**根拠にした計測（最優先）**：JFR `server-2026-10-08-172722`（コミット`7fac102`の`debug/server-2026-10-08-172722.jfr.xz`、現在は削除済み。同一ワールド・プレイヤーなし・約60分・平均tick 28.9ms、p50 28.3ms、p99 43.4ms）。Server threadのサンプル189,624件を集計し、ms/tickは「Server thread全体に占める割合×28.9ms」で概算しています。
 
 | 処理 | 割合 | ms/tick | 主な中身 |
 | --- | --- | --- | --- |
