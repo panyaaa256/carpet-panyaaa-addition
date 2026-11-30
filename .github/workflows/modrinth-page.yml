@@ -1,0 +1,29 @@
+name: modrinth-page
+# Called by release.yml at the tag, or run by hand to update only the page.
+on:
+  workflow_call:
+    secrets:
+      MODRINTH_TOKEN:
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: vars.MODRINTH_PROJECT_ID != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: update the project page
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: |
+          jq --rawfile body docs/modrinth.md '. + {body: $body}' .github/modrinth/project.json |
+            curl --fail-with-body -sS --retry 3 --retry-delay 15 -X PATCH \
+              -H "Authorization: $MODRINTH_TOKEN" \
+              -H "User-Agent: $GITHUB_REPOSITORY" \
+              -H 'Content-Type: application/json' \
+              --data-binary @- "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID"
