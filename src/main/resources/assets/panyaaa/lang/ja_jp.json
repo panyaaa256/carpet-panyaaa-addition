@@ -40,5 +40,9 @@
   "panyaaa.commands.customload.list.none": "%s に強制読み込みされたチャンクはありません",
   "panyaaa.commands.customload.query.single": "チャンク [%s, %s] (%s) はレベル %s で強制読み込みされています",
   "panyaaa.commands.customload.query.multiple": "チャンク [%s, %s] (%s) はレベル %s で強制読み込みされています",
-  "panyaaa.commands.customload.query.none": "チャンク [%s, %s] (%s) は強制読み込みされていません"
+  "panyaaa.commands.customload.query.none": "チャンク [%s, %s] (%s) は強制読み込みされていません",
+  "carpet.rule.optimizedRulesSelfCheck.name": "optimizedRulesSelfCheck",
+  "carpet.rule.optimizedRulesSelfCheck.desc": "デバッグ用。有効な optimized* ルールについて元の処理も実行し、結果の不一致を数えます。ゲームには元の処理の結果を使います。/panyaaa selfcheck で確認します",
+  "panyaaa.commands.selfcheck.empty": "まだ何も比較していません (optimizedRulesSelfCheck と optimized* ルールを有効にしてください)",
+  "panyaaa.commands.selfcheck.reset": "セルフチェックの集計を消去しました"
 }

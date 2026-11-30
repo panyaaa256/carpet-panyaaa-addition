@@ -40,5 +40,9 @@
   "panyaaa.commands.customload.list.none": "There are no force-loaded chunks in %s",
   "panyaaa.commands.customload.query.single": "Chunk [%s, %s] in %s is force-loaded at level %s",
   "panyaaa.commands.customload.query.multiple": "Chunk [%s, %s] in %s is force-loaded at levels %s",
-  "panyaaa.commands.customload.query.none": "Chunk [%s, %s] in %s is not force-loaded"
+  "panyaaa.commands.customload.query.none": "Chunk [%s, %s] in %s is not force-loaded",
+  "carpet.rule.optimizedRulesSelfCheck.name": "optimizedRulesSelfCheck",
+  "carpet.rule.optimizedRulesSelfCheck.desc": "Debug: runs the original code next to each enabled optimized* rule and counts mismatches. The game keeps using the original result. See /panyaaa selfcheck",
+  "panyaaa.commands.selfcheck.empty": "Nothing has been checked yet (enable optimizedRulesSelfCheck and an optimized* rule)",
+  "panyaaa.commands.selfcheck.reset": "Self-check counters cleared"
 }

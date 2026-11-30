@@ -70,4 +70,7 @@ public class PanyaaaSetting {
             validators = HandRestockThresholdValidator.class
     )
     public static int serverSideHandRestockThreshold = -1;
+
+    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
+    public static boolean optimizedRulesSelfCheck = false;
 }
