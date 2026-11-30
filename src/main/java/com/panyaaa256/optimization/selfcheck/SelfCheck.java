@@ -1,7 +1,6 @@
 package com.panyaaa256.optimization.selfcheck;
 
 import com.panyaaa256.PanyaaaExtension;
-import com.panyaaa256.optimization.ParityOptimizations;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,13 +10,20 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * Counts how often an optimized computation agrees with the one it replaces while {@code parityOptimizations}
- * is {@code selfcheck}. Each comparison has a name such as {@code explosion/grid:actual}; the first mismatches of each
+ * Counts how often an optimized computation agrees with the one it replaces. A debugging aid for whoever verifies
+ * the optimizations, not a rule: it is on only when the server starts with {@code -Dpanyaaa.selfcheck=true}, and
+ * then every enabled optimization also runs the original code and the game uses the original result. Each comparison has a name such as {@code explosion/grid:actual}; the first mismatches of each
  * comparison are written to the log with the details needed to reproduce them.
  *
  * <p>Only the server thread records results, so no synchronization is needed.
  */
 public final class SelfCheck {
+
+    /** The JVM system property that turns the self-check on. */
+    public static final String PROPERTY = "panyaaa.selfcheck";
+
+    /** A constant, so the checks in the hot paths cost nothing once the JIT folds it away. */
+    private static final boolean ENABLED = Boolean.getBoolean(PROPERTY);
 
     /** Mismatches logged per comparison before the log goes quiet; the counters keep counting. */
     private static final int LOGGED_MISMATCHES = 20;
@@ -28,7 +34,7 @@ public final class SelfCheck {
     }
 
     public static boolean enabled() {
-        return ParityOptimizations.selfCheck();
+        return ENABLED;
     }
 
     /** The counters of one comparison; keep the handle in a static field for comparisons made very often. */

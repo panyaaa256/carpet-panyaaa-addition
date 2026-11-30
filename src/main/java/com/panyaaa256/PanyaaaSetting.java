@@ -74,11 +74,10 @@ public class PanyaaaSetting {
     )
     public static int serverSideHandRestockThreshold = -1;
 
-    private static class ParityOptimizationsValidator extends Validator<ParityOptimizations.Mode> {
+    private static class ParityOptimizationsValidator extends Validator<Boolean> {
         @Override
-        public ParityOptimizations.Mode validate(CommandSourceStack source, CarpetRule<ParityOptimizations.Mode> currentRule,
-                                                 ParityOptimizations.Mode newValue, String string) {
-            ParityOptimizations.setMode(newValue);
+        public Boolean validate(CommandSourceStack source, CarpetRule<Boolean> currentRule, Boolean newValue, String string) {
+            ParityOptimizations.setEnabled(newValue);
             return newValue;
         }
     }
@@ -87,7 +86,7 @@ public class PanyaaaSetting {
             categories = {PANYAAA, RuleCategory.OPTIMIZATION},
             validators = ParityOptimizationsValidator.class
     )
-    public static ParityOptimizations.Mode parityOptimizations = ParityOptimizations.Mode.FALSE;
+    public static boolean parityOptimizations = false;
 
     private static class ParityOptimizationsExcludeValidator extends Validator<String> {
         @Override

@@ -1,7 +1,6 @@
 package com.panyaaa256.optimization;
 
 import com.panyaaa256.optimization.ParityOptimizations.Feature;
-import com.panyaaa256.optimization.ParityOptimizations.Mode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +16,7 @@ class ParityOptimizationsTest {
 
     @AfterEach
     void resetToDefaults() {
-        ParityOptimizations.setMode(Mode.FALSE);
+        ParityOptimizations.setEnabled(false);
         ParityOptimizations.setExcluded(EnumSet.noneOf(Feature.class));
     }
 
@@ -52,31 +51,30 @@ class ParityOptimizationsTest {
 
     @Test
     void falseTurnsEverythingOff() {
-        ParityOptimizations.setMode(Mode.FALSE);
+        ParityOptimizations.setEnabled(false);
         assertFalse(ParityOptimizations.explosion());
         assertFalse(ParityOptimizations.tickingRange());
         assertFalse(ParityOptimizations.pistonEntityPush());
         assertFalse(ParityOptimizations.pistonBorder());
-        assertFalse(ParityOptimizations.selfCheck());
     }
 
     @Test
     void trueTurnsOnEverythingNotExcluded() {
         ParityOptimizations.setExcluded(EnumSet.of(Feature.TICKING_RANGE));
-        ParityOptimizations.setMode(Mode.TRUE);
+        ParityOptimizations.setEnabled(true);
         assertTrue(ParityOptimizations.explosion());
         assertFalse(ParityOptimizations.tickingRange());
         assertTrue(ParityOptimizations.pistonEntityPush());
         assertTrue(ParityOptimizations.pistonBorder());
-        assertFalse(ParityOptimizations.selfCheck());
     }
 
     @Test
-    void selfcheckAlsoTurnsTheOptimizationsOn() {
-        ParityOptimizations.setMode(Mode.SELFCHECK);
+    void excludeCanChangeWhileEnabled() {
+        ParityOptimizations.setEnabled(true);
         ParityOptimizations.setExcluded(EnumSet.of(Feature.EXPLOSION));
         assertFalse(ParityOptimizations.explosion());
         assertTrue(ParityOptimizations.tickingRange());
-        assertTrue(ParityOptimizations.selfCheck());
+        ParityOptimizations.setExcluded(EnumSet.noneOf(Feature.class));
+        assertTrue(ParityOptimizations.explosion());
     }
 }

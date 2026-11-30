@@ -10,19 +10,11 @@ import java.util.StringJoiner;
  * Parity: the game gives the same result as without this mod, with or without Lithium. Optimizations that change
  * random sequences or ordering do not belong here and get rules of their own.
  *
- * <p>The rule validators call {@link #setMode} and {@link #setExcluded}, and the hot paths read the precomputed
+ * <p>The rule validators call {@link #setEnabled} and {@link #setExcluded}, and the hot paths read the precomputed
  * booleans. Carpet runs validators for every change, including when it loads {@code carpet.conf} (unlike rule
  * observers, which it skips there), so the booleans always follow the rules.
  */
 public final class ParityOptimizations {
-
-    /** Values of {@code parityOptimizations}; Carpet shows them in lower case. */
-    public enum Mode {
-        FALSE,
-        TRUE,
-        /** The optimizations and the code they replace both run, the game uses the original result. */
-        SELFCHECK
-    }
 
     /** One optimization each; the ids are what {@code parityOptimizationsExclude} takes and the self-check prints. */
     public enum Feature {
@@ -45,14 +37,13 @@ public final class ParityOptimizations {
     /** The value of {@code parityOptimizationsExclude} that excludes nothing. */
     public static final String NONE = "none";
 
-    private static Mode mode = Mode.FALSE;
+    private static boolean enabled;
     private static Set<Feature> excluded = EnumSet.noneOf(Feature.class);
 
     private static boolean explosion;
     private static boolean tickingRange;
     private static boolean pistonEntityPush;
     private static boolean pistonBorder;
-    private static boolean selfCheck;
 
     private ParityOptimizations() {
     }
@@ -73,12 +64,8 @@ public final class ParityOptimizations {
         return pistonBorder;
     }
 
-    public static boolean selfCheck() {
-        return selfCheck;
-    }
-
-    public static void setMode(Mode newMode) {
-        mode = newMode;
+    public static void setEnabled(boolean newEnabled) {
+        enabled = newEnabled;
         update();
     }
 
@@ -88,12 +75,10 @@ public final class ParityOptimizations {
     }
 
     private static void update() {
-        boolean on = mode != Mode.FALSE;
-        explosion = on && !excluded.contains(Feature.EXPLOSION);
-        tickingRange = on && !excluded.contains(Feature.TICKING_RANGE);
-        pistonEntityPush = on && !excluded.contains(Feature.PISTON_ENTITY_PUSH);
-        pistonBorder = on && !excluded.contains(Feature.PISTON_BORDER);
-        selfCheck = mode == Mode.SELFCHECK;
+        explosion = enabled && !excluded.contains(Feature.EXPLOSION);
+        tickingRange = enabled && !excluded.contains(Feature.TICKING_RANGE);
+        pistonEntityPush = enabled && !excluded.contains(Feature.PISTON_ENTITY_PUSH);
+        pistonBorder = enabled && !excluded.contains(Feature.PISTON_BORDER);
     }
 
     /**

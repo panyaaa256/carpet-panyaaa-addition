@@ -44,11 +44,10 @@
   "carpet.rule.parityOptimizations.name": "parityOptimizations",
   "carpet.rule.parityOptimizations.desc": "このmodを入れない場合 (バニラ、または Lithium を入れた状態) と結果が完全に同じになる最適化を有効にします",
   "carpet.rule.parityOptimizations.extra.0": "true: 爆発で壊れるブロックの計算、tickしてよいチャンクかの確認、動くピストンのエンティティ検索とワールドボーダーの確認を速くします",
-  "carpet.rule.parityOptimizations.extra.1": "selfcheck: 元の処理も実行して不一致を数えます。ゲームには元の処理の結果を使うので、そのぶん重くなります。/panyaaa selfcheck で確認します",
-  "carpet.rule.parityOptimizations.extra.2": "爆発は、Lithium の block_raycast が有効ならその結果を、無効ならバニラの結果を再現します。独自の耐性計算、半径8程度を超える爆発、Carpet の optimizedTNT・explosionNoBlockDamage が有効なときは元の処理のままです",
+  "carpet.rule.parityOptimizations.extra.1": "爆発は、Lithium の block_raycast が有効ならその結果を、無効ならバニラの結果を再現します。独自の耐性計算、半径8程度を超える爆発、Carpet の optimizedTNT・explosionNoBlockDamage が有効なときは元の処理のままです",
   "carpet.rule.parityOptimizationsExclude.name": "parityOptimizationsExclude",
   "carpet.rule.parityOptimizationsExclude.desc": "parityOptimizations から外す最適化をカンマ区切りで指定します。効果を1つずつ測るときや、問題を切り分けるときに使います",
   "carpet.rule.parityOptimizationsExclude.extra.0": "none、または explosion, ticking-range, piston-entity-push, piston-border の組み合わせ",
-  "panyaaa.commands.selfcheck.empty": "まだ何も比較していません (parityOptimizations を selfcheck にしてください)",
+  "panyaaa.commands.selfcheck.empty": "まだ何も比較していません (parityOptimizations を true にしてください)",
   "panyaaa.commands.selfcheck.reset": "セルフチェックの集計を消去しました"
 }

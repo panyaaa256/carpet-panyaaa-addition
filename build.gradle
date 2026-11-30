@@ -26,6 +26,13 @@ repositories {
 loom {
 	splitEnvironmentSourceSets()
 
+	// The self-check of parityOptimizations in runClient/runServer: ./gradlew runServer -PselfCheck
+	if (project.hasProperty('selfCheck')) {
+		runs.configureEach {
+			vmArg "-Dpanyaaa.selfcheck=true"
+		}
+	}
+
 	mods {
 		"carpet-panyaaa-addition" {
 			sourceSet sourceSets.main
@@ -44,7 +51,7 @@ dependencies {
 
 	implementation("carpet:fabric-carpet:${project.carpet_core_version}")
 
-	// Lithium in runClient/runServer, to check optimizedExplosionGrid lithium: ./gradlew runServer -PwithLithium
+	// Lithium in runClient/runServer, to check the explosion grid against Lithium: ./gradlew runServer -PwithLithium
 	if (project.hasProperty('withLithium')) {
 		localRuntime "maven.modrinth:lithium:${project.lithium_version}"
 	}

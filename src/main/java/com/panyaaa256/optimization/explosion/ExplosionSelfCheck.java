@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 /**
- * The explosion part of {@code parityOptimizations selfcheck}. Before the original {@code calculateExplodedPositions}
+ * The explosion part of the self-check ({@link SelfCheck}). Before the original {@code calculateExplodedPositions}
  * runs, the grid is computed in the mode the game would use, from the same random seed, which is restored
  * afterwards, so the original consumes exactly the random numbers it would have without the check. The comparison
  * ({@value #GRID}) is recorded once {@code explode()} returns, because Lithium's count is only known then.
