@@ -61,17 +61,16 @@ public final class ExplosionGrid {
     private static final long AIR = 1L << 32;
     private static final long RESISTANCE_BITS = 0xFFFFFFFFL;
     private static final ThreadLocal<ExplosionGrid> INSTANCES = ThreadLocal.withInitial(ExplosionGrid::new);
+    /** {@code Entity.getBlockExplosionResistance}. */
+    private static final OverrideCheck RESISTANCE = OverrideCheck.of(Entity.class, float.class,
+            Explosion.class, BlockGetter.class, BlockPos.class, BlockState.class, FluidState.class, float.class);
+    /** {@code Entity.shouldBlockExplode}. */
+    private static final OverrideCheck SHOULD_EXPLODE = OverrideCheck.of(Entity.class, boolean.class,
+            Explosion.class, BlockGetter.class, BlockPos.class, BlockState.class, float.class);
     private static final ClassValue<Boolean> PURE_ENTITY = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            try {
-                return type.getMethod("getBlockExplosionResistance", Explosion.class, BlockGetter.class, BlockPos.class,
-                        BlockState.class, FluidState.class, float.class).getDeclaringClass() == Entity.class
-                        && type.getMethod("shouldBlockExplode", Explosion.class, BlockGetter.class, BlockPos.class,
-                        BlockState.class, float.class).getDeclaringClass() == Entity.class;
-            } catch (NoSuchMethodException e) {
-                return false;
-            }
+            return isPureEntity(type);
         }
     };
 
@@ -178,6 +177,11 @@ public final class ExplosionGrid {
             return PURE_ENTITY.get(source.getClass());
         }
         return false;
+    }
+
+    /** Whether an entity of {@code type} as the explosion's source leaves Entity's resistance and shouldBlockExplode as they are. */
+    static boolean isPureEntity(Class<?> type) {
+        return RESISTANCE.notOverriddenBy(type) && SHOULD_EXPLODE.notOverriddenBy(type);
     }
 
     /**
