@@ -24,4 +24,4 @@ Carpet Panyaaa Addition is an extension for [Carpet](https://modrinth.com/mod/ca
 
 - [Carpet](https://modrinth.com/mod/carpet)
 - [Fabric API](https://modrinth.com/mod/fabric-api)
-- Minecraft 26.2 and Java 25 or newer
+- Minecraft 1.21.11 (Java 21), or 26.1–26.3 (Java 25)
