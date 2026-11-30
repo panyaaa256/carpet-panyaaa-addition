@@ -303,7 +303,7 @@ M2とM3は独立しているので、M1の後に並行して進められます�
 
 | ルール | 値 | 意味 |
 | --- | --- | --- |
-| `parityOptimizations` | `false` / `true` / `selfcheck` | `true`でParityの最適化をすべて有効にする。`selfcheck`は最適化と元の処理を両方動かして比べ、ゲームには元の結果を使う |
+| `parityOptimizations` | `false` / `true` | `true`でParityの最適化をすべて有効にする |
 | `parityOptimizationsExclude` | `none`、または下の名前をカンマ区切り | `parityOptimizations`から外す最適化。JFRで1つずつ測るときや、問題の切り分けに使う |
 
 | 外すときの名前 | 旧ルール名 | セルフチェックの比較 |
@@ -313,7 +313,7 @@ M2とM3は独立しているので、M1の後に並行して進められます�
 | `piston-entity-push` | `optimizedPistonEntityPush` | `piston-entity-push/skip:actual` |
 | `piston-border` | `optimizedPistonBorderCheck` | `piston-border/direct:actual` |
 
-- `optimizedRulesSelfCheck`は`parityOptimizations selfcheck`になった。セルフチェックは最適化と組み合わせないと意味がないため。
+- `optimizedRulesSelfCheck`は、ルールではなくJVMの起動オプション`-Dpanyaaa.selfcheck=true`にした。セルフチェックは検証する人のための道具で、利用者が選ぶものではないため。起動オプションにしたので、リリースするjarのまま本番のワールドイーターで検証できる。オプションが無いときは`/panyaaa selfcheck`も登録しない。（最初は`parityOptimizations`の値`selfcheck`にしたが、同じ日にこの形へ変えた。）
 - まとめる対象はParityの最適化だけ。`true`が「結果は変わらない」ことを約束する値になるようにするため。`optimizedRandomTickSampling`のようなStatisticalのものは、計画どおり`EXPERIMENTAL`付きの別のルールにする。
 - 爆発の`lithium`／`vanilla`の選択はやめた。Lithiumの`block_raycast`が有効ならLithiumの結果、無効ならバニラの結果を、自動で再現する。Lithiumを入れたまま`vanilla`モードで動かす使い方は、Lithiumのずれを直すという挙動の変更で、最適化とは目的が違うので削った。
 - Lithiumの`block_raycast`は有効だが、内部の形が想定と違う場合は、配列版を使わない。以前は`vanilla`モードで動かしていたが、それでは対Lithiumで結果が変わるため。

@@ -2,12 +2,18 @@
 
 `docs/optimize_plan.md`の「検証計画」を、実際に手を動かす順番で書いたものです。各最適化は「結果が一致すること」（1と2）と「速くなること」（3）を別々に確かめ、両方を満たしたものだけリリースします。
 
-## 1. 差分テスト（parityOptimizations selfcheck）
+## 1. 差分テスト（セルフチェック）
 
-`parityOptimizations`を`selfcheck`にすると、有効な最適化について元の処理も実行し、結果を比べて数えます。ゲームには元の処理の結果を使うので、検証中も挙動は変わりません（そのぶん重くなります）。
+サーバーをJVMの起動オプション`-Dpanyaaa.selfcheck=true`付きで起動すると、セルフチェックが有効になります。この状態では、有効な最適化について元の処理も実行し、結果を比べて数えます。ゲームには元の処理の結果を使うので、検証中も挙動は変わりません（そのぶん重くなります）。
+
+- ルールの値ではないので、利用者には見えません。起動オプションが無いときは`/panyaaa selfcheck`コマンドも登録されません。
+- リリースするjarのまま検証できます。本番のサーバーでは、起動スクリプトの`java`と`-jar`の間に`-Dpanyaaa.selfcheck=true`を足します。
+- 開発環境では`./gradlew runServer -PselfCheck`で有効になります（Lithiumも入れるなら`-PwithLithium`も付ける）。
+- 有効なときは、起動時のログに`[selfcheck]`の警告が出ます。検証が終わったら、起動オプションを外して再起動します。
 
 ```
-/carpet parityOptimizations selfcheck
+（-Dpanyaaa.selfcheck=true 付きで起動）
+/carpet parityOptimizations true
 /carpet parityOptimizationsExclude none    # 一部だけ確かめるときは、それ以外を外す（例: ticking-range,piston-border）
 /panyaaa selfcheck reset
 （ワールドイーターを1時間動かす）
