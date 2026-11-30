@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.panyaaa256.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_${java}",
   "mixins": [
     "BoundTickingBlockEntity_optimizedPistonBorderMixin",
     "EntityBasedExplosionDamageCalculatorAccessor",
