@@ -1,14 +1,14 @@
-# optimized* ルールの検証手順
+# parityOptimizations の検証手順
 
-`docs/optimize_plan.md`の「検証計画」を、実際に手を動かす順番で書いたものです。各ルールは「結果が一致すること」（1と2）と「速くなること」（3）を別々に確かめ、両方を満たしたものだけリリースします。
+`docs/optimize_plan.md`の「検証計画」を、実際に手を動かす順番で書いたものです。各最適化は「結果が一致すること」（1と2）と「速くなること」（3）を別々に確かめ、両方を満たしたものだけリリースします。
 
-## 1. 差分テスト（optimizedRulesSelfCheck）
+## 1. 差分テスト（parityOptimizations selfcheck）
 
-`optimizedRulesSelfCheck`を有効にすると、有効な`optimized*`ルールについて元の処理も実行し、結果を比べて数えます。ゲームには元の処理の結果を使うので、検証中も挙動は変わりません（そのぶん重くなります）。
+`parityOptimizations`を`selfcheck`にすると、有効な最適化について元の処理も実行し、結果を比べて数えます。ゲームには元の処理の結果を使うので、検証中も挙動は変わりません（そのぶん重くなります）。
 
 ```
-/carpet optimizedRulesSelfCheck true
-/carpet optimizedExplosionGrid lithium     # 確かめたいルールを有効にする
+/carpet parityOptimizations selfcheck
+/carpet parityOptimizationsExclude none    # 一部だけ確かめるときは、それ以外を外す（例: ticking-range,piston-border）
 /panyaaa selfcheck reset
 （ワールドイーターを1時間動かす）
 /panyaaa selfcheck
@@ -23,23 +23,25 @@
 | `order` | 集合は同じで、並び順だけ違う |
 | `air` | 並び順も同じで、空気の数（シャッフルの乱数消費）だけ違う |
 | `count` | `explode()`の件数だけ違う |
+| `value` | 位置の一覧ではない1つの値（チャンクのレベル、tickしてよいかの判定）が違う |
 
 - 不一致は組み合わせごとに最初の20件だけ、座標などの詳細をサーバーログに`[selfcheck]`付きで出します。
-- 合格の条件：1時間動かして、Parityを名乗る組み合わせの不一致が0件。
+- 比較の組み合わせ：`explosion/grid:actual`、`ticking-range/cache:map`、`piston-entity-push/skip:actual`、`piston-border/direct:actual`。爆発の比較は、Lithiumがあれば Lithium の結果と、なければバニラの結果と比べたものです。
+- 合格の条件：1時間動かして、すべての組み合わせの不一致が0件。
 
 ## 2. ワールド比較
 
-1. 同じバックアップを2つ用意する（A：ルールなし、B：ルールあり）。
+1. 同じバックアップを2つ用意する（A：`parityOptimizations false`、B：`parityOptimizations true`）。
 2. それぞれで`/tick freeze`のあと`/tick step 6000`を実行し、終わったら`/save-all flush`して停止する。
 3. リージョンファイルのブロック、エンティティの数と位置、インベントリーの中身を比べる。Parityのルールは完全一致が合格。
    - 対Lithiumの比較：A、Bとも Lithiumあり。
-   - 対バニラの比較：A、Bとも Lithiumなし（`optimizedExplosionGrid`は`vanilla`モード）。
+   - 対バニラの比較：A、Bとも Lithiumなし。
 4. Statisticalのルールは、作物の成長数などを複数回測り、平均が誤差の範囲で一致すれば合格。
 
 ## 3. 性能計測（JFR）
 
 - 条件：同じバックアップ、プレイヤーなし、`/jfr start`と`/jfr stop`のみ（sparkやjcmdの記録は動かさない）、各回30分以上。
-- 順番：ルールなし→あり→なし（A→B→A）で、計測の順番によるばらつきを切り分ける。
+- 順番：最適化なし→あり→なし（A→B→A）で、計測の順番によるばらつきを切り分ける。1つの最適化だけを測るときは、Bでそれ以外を`parityOptimizationsExclude`で外す。
 - 集計：
 
 ```
