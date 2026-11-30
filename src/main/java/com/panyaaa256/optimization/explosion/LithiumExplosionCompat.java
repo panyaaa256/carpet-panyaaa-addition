@@ -2,17 +2,14 @@ package com.panyaaa256.optimization.explosion;
 
 import com.panyaaa256.PanyaaaExtension;
 //? if <26.1 {
-/*import net.fabricmc.loader.api.FabricLoader;
-import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
+/*import com.panyaaa256.utils.MergedMixins;
+import net.fabricmc.loader.api.FabricLoader;
 *///?}
 import net.minecraft.world.level.ServerExplosion;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
-//? if <26.1 {
-/*import java.lang.reflect.Method;
-*///?}
 
 /**
  * Reads the state Lithium's {@code world.explosions.block_raycast} keeps on each explosion, without depending on
@@ -118,7 +115,7 @@ public final class LithiumExplosionCompat {
         if (!FabricLoader.getInstance().isModLoaded("lithium")) {
             return new Lookup(null, ExplosionGridMode.VANILLA);
         }
-        if (!blockRaycastApplied()) {
+        if (!MergedMixins.applied(ServerExplosion.class, BLOCK_RAYCAST_MIXIN)) {
             PanyaaaExtension.LOGGER.info("Lithium's world.explosions.block_raycast is disabled; the explosion grid reproduces vanilla");
             return new Lookup(null, ExplosionGridMode.VANILLA);
         }
@@ -133,17 +130,6 @@ public final class LithiumExplosionCompat {
             PanyaaaExtension.LOGGER.warn("Unsupported Lithium explosion internals ({}); the explosion part of parityOptimizations stays off", e.toString());
             return new Lookup(null, null);
         }
-    }
-
-    /^* Whether Lithium's block raycast mixin was merged into ServerExplosion, from the annotation Mixin leaves on merged methods. ^/
-    private static boolean blockRaycastApplied() {
-        for (Method method : ServerExplosion.class.getDeclaredMethods()) {
-            MixinMerged merged = method.getAnnotation(MixinMerged.class);
-            if (merged != null && merged.mixin().equals(BLOCK_RAYCAST_MIXIN)) {
-                return true;
-            }
-        }
-        return false;
     }
     *///?}
 }
