@@ -22,41 +22,58 @@ public final class LithiumExplosionCompat {
 
     private static final String LITHIUM_EXPLOSION = "net.caffeinemc.mods.lithium.common.explosion.LithiumExplosion";
 
-    private static final VarHandle SKIP_AIR_BLOCKS = findSkipAirBlocks();
+    /** Null without Lithium's block raycast, and also when its internals have a shape this mod does not know. */
+    private static final VarHandle SKIP_AIR_BLOCKS;
+    /** What the grid reproduces, or null when it must stay off because Lithium's raycast cannot be reproduced. */
+    private static final ExplosionGridMode GRID_MODE;
+
+    static {
+        Lookup lookup = lookup();
+        SKIP_AIR_BLOCKS = lookup.skipAirBlocks;
+        GRID_MODE = lookup.gridMode;
+    }
 
     private LithiumExplosionCompat() {
     }
 
-    /** Whether Lithium's block raycast is applied to {@link ServerExplosion} in the shape this mod reproduces. */
-    public static boolean available() {
-        return SKIP_AIR_BLOCKS != null;
+    /**
+     * {@link ExplosionGridMode#LITHIUM} when Lithium's block raycast is active, {@link ExplosionGridMode#VANILLA}
+     * when it is not, and null when it is active in a shape this mod does not reproduce (the grid stays off then,
+     * because running it as vanilla would change the result).
+     */
+    public static ExplosionGridMode gridMode() {
+        return GRID_MODE;
     }
 
-    /** One of {@link #KEEP_AIR}, {@link #SKIP_AND_COUNT_AIR} and {@link #SKIP_AIR}; requires {@link #available()}. */
+    /** One of {@link #KEEP_AIR}, {@link #SKIP_AND_COUNT_AIR} and {@link #SKIP_AIR}; requires {@link #gridMode()} to be {@link ExplosionGridMode#LITHIUM}. */
     public static int airMode(ServerExplosion explosion) {
         return (byte) SKIP_AIR_BLOCKS.get(explosion);
     }
 
-    private static VarHandle findSkipAirBlocks() {
+    private record Lookup(VarHandle skipAirBlocks, ExplosionGridMode gridMode) {
+    }
+
+    private static Lookup lookup() {
         Class<?> lithiumExplosion;
         try {
             lithiumExplosion = Class.forName(LITHIUM_EXPLOSION, false, ServerExplosion.class.getClassLoader());
         } catch (ClassNotFoundException e) {
-            return null;
+            return new Lookup(null, ExplosionGridMode.VANILLA);
         }
         if (!lithiumExplosion.isAssignableFrom(ServerExplosion.class)) {
-            PanyaaaExtension.LOGGER.info("Lithium's world.explosions.block_raycast is disabled; optimizedExplosionGrid lithium will run as vanilla");
-            return null;
+            PanyaaaExtension.LOGGER.info("Lithium's world.explosions.block_raycast is disabled; the explosion grid reproduces vanilla");
+            return new Lookup(null, ExplosionGridMode.VANILLA);
         }
         try {
             Field field = ServerExplosion.class.getDeclaredField("skipAirBlocks");
             if (field.getType() != byte.class) {
                 throw new NoSuchFieldException("skipAirBlocks is " + field.getType());
             }
-            return MethodHandles.privateLookupIn(ServerExplosion.class, MethodHandles.lookup()).unreflectVarHandle(field);
+            VarHandle handle = MethodHandles.privateLookupIn(ServerExplosion.class, MethodHandles.lookup()).unreflectVarHandle(field);
+            return new Lookup(handle, ExplosionGridMode.LITHIUM);
         } catch (ReflectiveOperationException e) {
-            PanyaaaExtension.LOGGER.warn("Unsupported Lithium explosion internals ({}); optimizedExplosionGrid lithium will run as vanilla", e.toString());
-            return null;
+            PanyaaaExtension.LOGGER.warn("Unsupported Lithium explosion internals ({}); the explosion part of parityOptimizations stays off", e.toString());
+            return new Lookup(null, null);
         }
     }
 }

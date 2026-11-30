@@ -4,10 +4,10 @@ import carpet.api.settings.CarpetRule;
 import carpet.api.settings.Rule;
 import carpet.api.settings.RuleCategory;
 import carpet.api.settings.Validator;
-import com.panyaaa256.optimization.explosion.ExplosionGridMode;
-import com.panyaaa256.optimization.explosion.LithiumExplosionCompat;
+import com.panyaaa256.optimization.ParityOptimizations;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
+
+import java.util.Set;
 
 public class PanyaaaSetting {
 
@@ -74,35 +74,42 @@ public class PanyaaaSetting {
     )
     public static int serverSideHandRestockThreshold = -1;
 
-    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
-    public static boolean optimizedRulesSelfCheck = false;
-
-    private static class ExplosionGridValidator extends Validator<ExplosionGridMode> {
+    private static class ParityOptimizationsValidator extends Validator<Boolean> {
         @Override
-        public ExplosionGridMode validate(CommandSourceStack source, CarpetRule<ExplosionGridMode> currentRule, ExplosionGridMode newValue, String string) {
-            if (newValue == ExplosionGridMode.LITHIUM && !LithiumExplosionCompat.available()) {
-                String message = "Lithium's world.explosions.block_raycast is not active, so optimizedExplosionGrid lithium runs as vanilla";
-                PanyaaaExtension.LOGGER.warn(message);
-                if (source != null) {
-                    source.sendSuccess(() -> Component.literal(message), false);
-                }
-            }
+        public Boolean validate(CommandSourceStack source, CarpetRule<Boolean> currentRule, Boolean newValue, String string) {
+            ParityOptimizations.setEnabled(newValue);
             return newValue;
         }
     }
 
     @Rule(
             categories = {PANYAAA, RuleCategory.OPTIMIZATION},
-            validators = ExplosionGridValidator.class
+            validators = ParityOptimizationsValidator.class
     )
-    public static ExplosionGridMode optimizedExplosionGrid = ExplosionGridMode.FALSE;
+    public static boolean parityOptimizations = false;
 
-    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
-    public static boolean optimizedTickingRangeCheck = false;
+    private static class ParityOptimizationsExcludeValidator extends Validator<String> {
+        @Override
+        public String validate(CommandSourceStack source, CarpetRule<String> currentRule, String newValue, String string) {
+            Set<ParityOptimizations.Feature> excluded = ParityOptimizations.parseExcluded(newValue);
+            if (excluded == null) {
+                return null;
+            }
+            ParityOptimizations.setExcluded(excluded);
+            return ParityOptimizations.formatExcluded(excluded);
+        }
 
-    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
-    public static boolean optimizedPistonEntityPush = false;
+        @Override
+        public String description() {
+            return "none, or any of explosion, ticking-range, piston-entity-push, piston-border separated by commas";
+        }
+    }
 
-    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
-    public static boolean optimizedPistonBorderCheck = false;
+    @Rule(
+            options = {"none", "explosion", "ticking-range", "piston-entity-push", "piston-border"},
+            categories = {PANYAAA, RuleCategory.OPTIMIZATION},
+            strict = false,
+            validators = ParityOptimizationsExcludeValidator.class
+    )
+    public static String parityOptimizationsExclude = ParityOptimizations.NONE;
 }

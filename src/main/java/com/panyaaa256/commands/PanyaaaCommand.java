@@ -11,10 +11,16 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** {@code /panyaaa selfcheck [reset]}: shows or clears the counters of {@code optimizedRulesSelfCheck}. */
+/**
+ * {@code /panyaaa selfcheck [reset]}: shows or clears the counters of {@link SelfCheck}. Registered only when the
+ * self-check is on, so players never see it otherwise.
+ */
 public class PanyaaaCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        if (!SelfCheck.enabled()) {
+            return;
+        }
         dispatcher.register(Commands.literal("panyaaa")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("selfcheck")

@@ -34,10 +34,12 @@ carpet-panyaaa-additionに、JFR計測で判明したボトルネックを狙う
   - **Statistical**：確率や期待値は同じだが、乱数列や同ティック内の順序が変わる。
   - **Cosmetic**：ゲームの挙動には影響せず、記録や表示だけが変わる。
 - 比較の基準は「バニラ」と「Lithium 0.21.4を入れた状態」の2つを持ち、どのルールもその両方と一致するかを判定できるようにする。Lithium自体が爆発の処理順と乱数消費でバニラとずれているため、片方だけでは判断できない。
-- 1つのルールは1つの最適化だけを切り替え、効果をJFRで個別に測れるようにする。
+- ~~1つのルールは1つの最適化だけを切り替え、効果をJFRで個別に測れるようにする。~~ → Nov 30, 2026 に変更。Parityの最適化はすべて`parityOptimizations`の1本にまとめ、個別に測るときは`parityOptimizationsExclude`で外す（「ルールの統合」を参照）。StatisticalやCosmeticの最適化は混ぜず、別のルールにする。
 - 差分テストは、ずれを「集合が違う」「集合は同じで順番だけ違う」「乱数の消費回数だけ違う」に分けて記録し、どの程度の違いかを判断できるようにする（検証計画を参照）。
 
 ## 追加するルール一覧
+
+ルール名は計画時の仮の名前です。実装後は`parityOptimizations`にまとめました（「ルールの統合」を参照）。
 
 最優先は`optimizedExplosionGrid`と`optimizedTickingRangeCheck`の2つで、どちらもParityのまま1.5〜2msずつ削れる見込みです。効果はすべて推定で、実装後にJFRで確かめます。
 
@@ -294,6 +296,31 @@ ServerReplayへの手入れはcarpet-panyaaa-additionのルールではなく、
 | M5 | 調査だけしておく候補と`optimizedRandomTickSampling`の再判断 | 条件を変えたJFRで重さを確かめてから |
 
 M2とM3は独立しているので、M1の後に並行して進められます。optimize-server-replay側の改善は別Modなので、いつでも並行できます。
+
+## ルールの統合（Nov 30, 2026）
+
+実装した4つの最適化とセルフチェックを、次の2つのルールにまとめました。どれもまだリリースしていないので、古い名前からの移行は用意していません。
+
+| ルール | 値 | 意味 |
+| --- | --- | --- |
+| `parityOptimizations` | `false` / `true` | `true`でParityの最適化をすべて有効にする |
+| `parityOptimizationsExclude` | `none`、または下の名前をカンマ区切り | `parityOptimizations`から外す最適化。JFRで1つずつ測るときや、問題の切り分けに使う |
+
+| 外すときの名前 | 旧ルール名 | セルフチェックの比較 |
+| --- | --- | --- |
+| `explosion` | `optimizedExplosionGrid` | `explosion/grid:actual` |
+| `ticking-range` | `optimizedTickingRangeCheck` | `ticking-range/cache:map` |
+| `piston-entity-push` | `optimizedPistonEntityPush` | `piston-entity-push/skip:actual` |
+| `piston-border` | `optimizedPistonBorderCheck` | `piston-border/direct:actual` |
+
+- `optimizedRulesSelfCheck`は、ルールではなくJVMの起動オプション`-Dpanyaaa.selfcheck=true`にした。セルフチェックは検証する人のための道具で、利用者が選ぶものではないため。起動オプションにしたので、リリースするjarのまま本番のワールドイーターで検証できる。オプションが無いときは`/panyaaa selfcheck`も登録しない。（最初は`parityOptimizations`の値`selfcheck`にしたが、同じ日にこの形へ変えた。）
+- まとめる対象はParityの最適化だけ。`true`が「結果は変わらない」ことを約束する値になるようにするため。`optimizedRandomTickSampling`のようなStatisticalのものは、計画どおり`EXPERIMENTAL`付きの別のルールにする。
+- 爆発の`lithium`／`vanilla`の選択はやめた。Lithiumの`block_raycast`が有効ならLithiumの結果、無効ならバニラの結果を、自動で再現する。Lithiumを入れたまま`vanilla`モードで動かす使い方は、Lithiumのずれを直すという挙動の変更で、最適化とは目的が違うので削った。
+- Lithiumの`block_raycast`は有効だが、内部の形が想定と違う場合は、配列版を使わない。以前は`vanilla`モードで動かしていたが、それでは対Lithiumで結果が変わるため。
+- 爆発のセルフチェックは、配列版と実際に動いた処理を比べる`explosion/grid:actual`の1つにした。`grid-vanilla:reference`と`reference:actual`は、`vanilla`モードとLithium自体のずれを見るためのものだったので外した。バニラの写し（`VanillaExplosionReference`）は、単体テストでだけ使うのでテスト側へ移した。
+- ルールの値は、Validatorの中で`ParityOptimizations`の真偽値に反映する。Carpetは`carpet.conf`から読み込むときにもValidatorを呼ぶが、rule observerは呼ばないため。Mixinは計算済みの真偽値を読むだけなので、毎回の確認のコストは以前と同じ。
+
+下の「実装状況」の表と記録は、統合前のルール名と比較名のまま残しています。
 
 ## 実装状況（Nov 30, 2026）
 

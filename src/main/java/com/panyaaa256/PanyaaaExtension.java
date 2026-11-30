@@ -9,6 +9,7 @@ import com.panyaaa256.commands.HandRestockCommand;
 import com.panyaaa256.commands.PanyaaaCommand;
 import com.panyaaa256.commands.SimulationCommand;
 import com.panyaaa256.commands.ViewCommand;
+import com.panyaaa256.optimization.selfcheck.SelfCheck;
 import com.panyaaa256.utils.HandRestock;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.commands.CommandBuildContext;
@@ -55,6 +56,9 @@ public class PanyaaaExtension implements ModInitializer, CarpetExtension {
     @Override
     public void onInitialize() {
         LOGGER.info("Hello Fabric world!");
+        if (SelfCheck.enabled()) {
+            LOGGER.warn("[selfcheck] -D{}=true: enabled parityOptimizations also run the original code, and the game uses its result; see /panyaaa selfcheck", SelfCheck.PROPERTY);
+        }
         CarpetServer.manageExtension(this);
     }
 }

@@ -17,53 +17,40 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 /**
- * The explosion part of {@code optimizedRulesSelfCheck}. Before the original {@code calculateExplodedPositions}
- * runs, the grid (both modes) and the vanilla reference are computed from the same random seed, which is restored
- * after each, so the original consumes exactly the random numbers it would have without the check. The comparisons
- * are recorded once {@code explode()} returns, because Lithium's count is only known then.
- *
- * <ul>
- *   <li>{@value #GRID_LITHIUM}: the lithium mode against the code that actually ran (Lithium when installed).</li>
- *   <li>{@value #GRID_VANILLA}: the vanilla mode against the vanilla reference.</li>
- *   <li>{@value #REFERENCE}: the vanilla reference against the code that actually ran, which measures how far
- *       Lithium itself is from vanilla.</li>
- * </ul>
+ * The explosion part of the self-check ({@link SelfCheck}). Before the original {@code calculateExplodedPositions}
+ * runs, the grid is computed in the mode the game would use, from the same random seed, which is restored
+ * afterwards, so the original consumes exactly the random numbers it would have without the check. The comparison
+ * ({@value #GRID}) is recorded once {@code explode()} returns, because Lithium's count is only known then.
  */
 public final class ExplosionSelfCheck {
 
-    public static final String GRID_LITHIUM = "explosion/grid-lithium:actual";
-    public static final String GRID_VANILLA = "explosion/grid-vanilla:reference";
-    public static final String REFERENCE = "explosion/reference:actual";
+    public static final String GRID = "explosion/grid:actual";
 
     private static boolean warnedRandom;
 
     private final Vec3 center;
     private final float radius;
     private final List<BlockPos> positions;
-    private final PositionResult gridLithium;
-    private final PositionResult gridVanilla;
-    private final PositionResult reference;
+    private final PositionResult grid;
     private final PositionResult actual;
 
-    private ExplosionSelfCheck(Vec3 center, float radius, List<BlockPos> positions, PositionResult gridLithium,
-                               PositionResult gridVanilla, PositionResult reference, PositionResult actual) {
+    private ExplosionSelfCheck(Vec3 center, float radius, List<BlockPos> positions, PositionResult grid, PositionResult actual) {
         this.center = center;
         this.radius = radius;
         this.positions = positions;
-        this.gridLithium = gridLithium;
-        this.gridVanilla = gridVanilla;
-        this.reference = reference;
+        this.grid = grid;
         this.actual = actual;
     }
 
     /**
-     * Computes every variant and then runs {@code original}, whose list {@link #positions()} returns.
+     * Computes the grid and then runs {@code original}, whose list {@link #positions()} returns.
      *
-     * @return the pending comparisons to {@link #finish} with the count {@code explode()} returns, or null without
-     *         running anything when the level's random source cannot be rewound
+     * @return the pending comparison to {@link #finish} with the count {@code explode()} returns, or null without
+     *         running {@code original} when the level's random source cannot be rewound or the grid is busy
      */
     public static ExplosionSelfCheck run(ServerExplosion explosion, ServerLevel level, ExplosionDamageCalculator calculator,
-                                         Vec3 center, float radius, Supplier<List<BlockPos>> original) {
+                                         Vec3 center, float radius, ExplosionGridMode mode, int airMode,
+                                         Supplier<List<BlockPos>> original) {
         RandomSource random = level.getRandom();
         if (!(random instanceof LegacyRandomSourceAccessor rewindable)) {
             if (!warnedRandom) {
@@ -74,32 +61,17 @@ public final class ExplosionSelfCheck {
         }
         AtomicLong seed = rewindable.panyaaa$getSeed();
         long start = seed.get();
-        ExplosionGrid.SectionLookup sections = ExplosionGrid.SectionLookup.of(level);
-
-        PositionResult gridLithium = null;
-        if (LithiumExplosionCompat.available()) {
-            int airMode = LithiumExplosionCompat.airMode(explosion);
-            ExplosionGrid.Result lithium = ExplosionGrid.calculate(explosion, level, sections, calculator, center, radius, random, ExplosionGridMode.LITHIUM, airMode);
-            seed.set(start);
-            if (lithium != null) {
-                gridLithium = summarize(level, lithium.positions(), lithium.positions().size() + lithium.uncountedAir());
-            }
-        }
-
-        PositionResult gridVanilla = null;
-        ExplosionGrid.Result vanilla = ExplosionGrid.calculate(explosion, level, sections, calculator, center, radius, random, ExplosionGridMode.VANILLA, LithiumExplosionCompat.KEEP_AIR);
+        ExplosionGrid.Result result = ExplosionGrid.calculate(explosion, level, ExplosionGrid.SectionLookup.of(level), calculator,
+                center, radius, random, mode, airMode);
         seed.set(start);
-        if (vanilla != null) {
-            gridVanilla = summarize(level, vanilla.positions(), vanilla.positions().size());
+        if (result == null) {
+            return null;
         }
-
-        List<BlockPos> referenceList = VanillaExplosionReference.calculate(explosion, level, calculator, center, radius, random);
-        seed.set(start);
-        PositionResult reference = summarize(level, referenceList, referenceList.size());
+        PositionResult grid = summarize(level, result.positions(), result.positions().size() + result.uncountedAir());
 
         List<BlockPos> actualList = original.get();
         PositionResult actual = summarize(level, actualList, PositionResult.UNKNOWN_COUNT);
-        return new ExplosionSelfCheck(center, radius, actualList, gridLithium, gridVanilla, reference, actual);
+        return new ExplosionSelfCheck(center, radius, actualList, grid, actual);
     }
 
     /** The list the original {@code calculateExplodedPositions} returned, which the game goes on with. */
@@ -107,20 +79,10 @@ public final class ExplosionSelfCheck {
         return this.positions;
     }
 
-    /** Records the comparisons, now that {@code explode()} returned {@code actualCount}. */
+    /** Records the comparison, now that {@code explode()} returned {@code actualCount}. */
     public void finish(int actualCount) {
         PositionResult actualWithCount = this.actual.withCount(actualCount);
-        if (this.gridLithium != null) {
-            this.record(GRID_LITHIUM, this.gridLithium, actualWithCount);
-        }
-        if (this.gridVanilla != null) {
-            this.record(GRID_VANILLA, this.gridVanilla, this.reference);
-        }
-        this.record(REFERENCE, this.reference, actualWithCount);
-    }
-
-    private void record(String comparison, PositionResult expected, PositionResult actual) {
-        SelfCheck.record(comparison, PositionResult.compare(expected, actual), () -> this.describe(expected, actual));
+        SelfCheck.record(GRID, PositionResult.compare(this.grid, actualWithCount), () -> this.describe(this.grid, actualWithCount));
     }
 
     private String describe(PositionResult a, PositionResult b) {
