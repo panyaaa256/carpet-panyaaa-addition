@@ -30,11 +30,11 @@ public abstract class ServerGamePacketListenerImplMixin {
 
     @Inject(method = "handleUseItemOn", at = @At("RETURN"))
     private void panyaaa$restockAfterUseOn(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
-        HandRestock.afterUse(this.player, packet.getHand());
+        HandRestock.afterUse(this.player, packet.hand());
     }
 
     @Inject(method = "handleUseItem", at = @At("RETURN"))
     private void panyaaa$restockAfterUse(ServerboundUseItemPacket packet, CallbackInfo ci) {
-        HandRestock.afterUse(this.player, packet.getHand());
+        HandRestock.afterUse(this.player, packet.hand());
     }
 }

@@ -2,9 +2,9 @@ package com.panyaaa256.optimization.ticking;
 
 import com.panyaaa256.optimization.selfcheck.Mismatch;
 import com.panyaaa256.optimization.selfcheck.SelfCheck;
+import com.panyaaa256.utils.ChunkPositions;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
-import net.minecraft.world.level.ChunkPos;
 
 import java.util.Arrays;
 
@@ -77,7 +77,7 @@ public final class ChunkLevelCache {
         if (actual == cached) {
             CHECK.match();
         } else {
-            CHECK.record(Mismatch.VALUE, () -> "chunk " + ChunkPos.unpack(node) + " cached " + cached + " map " + actual);
+            CHECK.record(Mismatch.VALUE, () -> "chunk " + ChunkPositions.unpack(node) + " cached " + cached + " map " + actual);
         }
     }
 }

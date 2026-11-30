@@ -1,7 +1,7 @@
 package com.panyaaa256.optimization.ticking;
 
+import com.panyaaa256.utils.ChunkPositions;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
-import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -36,11 +36,11 @@ class ChunkLevelCacheTest {
         Random random = new Random(5);
         for (int i = 0; i < 2_000_000; i++) {
             // About 16 000 distinct chunks, more than the cache holds, so entries are evicted and refilled.
-            long node = ChunkPos.pack(random.nextInt(128) - 64, random.nextInt(128) - 64);
+            long node = ChunkPositions.pack(random.nextInt(128) - 64, random.nextInt(128) - 64);
             if (random.nextInt(8) == 0) {
                 setLevel(map, cache, node, random.nextInt(40));
             } else {
-                assertEquals(map.get(node), cache.get(map, node), "chunk " + ChunkPos.unpack(node));
+                assertEquals(map.get(node), cache.get(map, node), "chunk " + ChunkPositions.unpack(node));
             }
         }
     }
@@ -49,7 +49,7 @@ class ChunkLevelCacheTest {
     void removalReturnsTheDefaultLevel() {
         Long2ByteOpenHashMap map = newMap();
         ChunkLevelCache cache = new ChunkLevelCache();
-        long node = ChunkPos.pack(3, -7);
+        long node = ChunkPositions.pack(3, -7);
         setLevel(map, cache, node, 31);
         assertEquals(31, cache.get(map, node));
         setLevel(map, cache, node, 34);
@@ -68,7 +68,7 @@ class ChunkLevelCacheTest {
     void otherThreadsReadTheMap() throws InterruptedException {
         Long2ByteOpenHashMap map = newMap();
         ChunkLevelCache cache = new ChunkLevelCache();
-        long node = ChunkPos.pack(1, 1);
+        long node = ChunkPositions.pack(1, 1);
         setLevel(map, cache, node, 20);
         assertEquals(20, cache.get(map, node));
         // Changed behind the cache's back: only a thread that bypasses the cache can see it.

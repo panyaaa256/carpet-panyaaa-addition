@@ -8,7 +8,7 @@
 
 - ルールの値ではないので、利用者には見えません。起動オプションが無いときは`/panyaaa selfcheck`コマンドも登録されません。
 - リリースするjarのまま検証できます。本番のサーバーでは、起動スクリプトの`java`と`-jar`の間に`-Dpanyaaa.selfcheck=true`を足します。
-- 開発環境では`./gradlew runServer -PselfCheck`で有効になります（Lithiumも入れるなら`-PwithLithium`も付ける）。
+- 開発環境では`./gradlew :<バージョン>:runServer -PselfCheck`で有効になります（例: `./gradlew :26.3:runServer -PselfCheck`。Lithiumも入れるなら`-PwithLithium`も付ける）。`run/`はバージョン間で共有なので、そのバージョンのワールドを使います。
 - 有効なときは、起動時のログに`[selfcheck]`の警告が出ます。検証が終わったら、起動オプションを外して再起動します。
 
 ```

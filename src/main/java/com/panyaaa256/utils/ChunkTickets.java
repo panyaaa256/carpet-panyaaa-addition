@@ -13,7 +13,7 @@ public final class ChunkTickets {
 
     private static final int FULL_CHUNK_LEVEL = ChunkLevel.byStatus(FullChunkStatus.FULL);
 
-    private static final Comparator<ChunkPos> CHUNK_ORDER = Comparator.comparingInt(ChunkPos::x).thenComparingInt(ChunkPos::z);
+    private static final Comparator<ChunkPos> CHUNK_ORDER = Comparator.comparingInt(ChunkPositions::x).thenComparingInt(ChunkPositions::z);
 
     private ChunkTickets() {
     }
@@ -22,7 +22,7 @@ public final class ChunkTickets {
         TicketStorage storage = ticketStorage(serverLevel);
         List<ChunkPos> loaded = new ArrayList<>();
         range.forEach(chunk -> {
-            List<Integer> existing = levels(storage, chunk.pack());
+            List<Integer> existing = levels(storage, ChunkPositions.pack(chunk));
             if (existing.stream().anyMatch(existingLevel -> existingLevel <= level)) {
                 return;
             }
@@ -58,7 +58,7 @@ public final class ChunkTickets {
         TicketStorage storage = ticketStorage(serverLevel);
         NavigableMap<Integer, List<ChunkPos>> byLevel = new TreeMap<>();
         for (long packed : storage.getForceLoadedChunks()) {
-            ChunkPos chunk = ChunkPos.unpack(packed);
+            ChunkPos chunk = ChunkPositions.unpack(packed);
             for (int level : levels(storage, packed)) {
                 byLevel.computeIfAbsent(level, key -> new ArrayList<>()).add(chunk);
             }
@@ -68,7 +68,7 @@ public final class ChunkTickets {
     }
 
     public static List<Integer> levelsAt(ServerLevel serverLevel, ChunkPos chunk) {
-        return levels(ticketStorage(serverLevel), chunk.pack());
+        return levels(ticketStorage(serverLevel), ChunkPositions.pack(chunk));
     }
 
     private static List<Integer> levels(TicketStorage storage, long packed) {
@@ -85,6 +85,6 @@ public final class ChunkTickets {
     }
 
     private static boolean isForced(ServerLevel serverLevel, ChunkPos chunk) {
-        return serverLevel.getForceLoadedChunks().contains(chunk.pack());
+        return serverLevel.getForceLoadedChunks().contains(ChunkPositions.pack(chunk));
     }
 }
