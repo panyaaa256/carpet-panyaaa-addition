@@ -4,10 +4,20 @@
   "package": "com.panyaaa256.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BoundTickingBlockEntity_optimizedPistonBorderMixin",
+    "EntityBasedExplosionDamageCalculatorAccessor",
+    "EntitySectionStorageAccessor",
+    "LegacyRandomSourceAccessor",
+    "LevelChunkInvoker",
+    "LevelEntityGetterAdapterAccessor",
+    "LevelInvoker",
+    "PistonMovingBlockEntity_optimizedEntityPushMixin",
     "PlayerCommandMixin",
     "ServerChunkCacheMixin",
+    "ServerExplosion_optimizedGridMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "SimulationChunkTracker_optimizedTickingRangeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

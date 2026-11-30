@@ -6,6 +6,7 @@ import carpet.utils.Translations;
 import com.mojang.brigadier.CommandDispatcher;
 import com.panyaaa256.commands.CustomloadCommand;
 import com.panyaaa256.commands.HandRestockCommand;
+import com.panyaaa256.commands.PanyaaaCommand;
 import com.panyaaa256.commands.SimulationCommand;
 import com.panyaaa256.commands.ViewCommand;
 import com.panyaaa256.utils.HandRestock;
@@ -29,6 +30,7 @@ public class PanyaaaExtension implements ModInitializer, CarpetExtension {
         SimulationCommand.register(dispatcher);
         CustomloadCommand.register(dispatcher);
         HandRestockCommand.register(dispatcher);
+        PanyaaaCommand.register(dispatcher);
     }
 
     @Override
