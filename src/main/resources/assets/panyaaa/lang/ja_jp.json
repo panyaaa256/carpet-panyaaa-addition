@@ -49,5 +49,8 @@
   "carpet.rule.optimizedExplosionGrid.desc": "爆発で壊れるブロックの計算を、ハッシュの表とチャンクの検索の代わりに配列で行います",
   "carpet.rule.optimizedExplosionGrid.extra.0": "lithium: Lithium の block_raycast と同じ結果 (対Lithium: Parity、対バニラ: Lithium と同じく Statistical)。Lithium がなければ vanilla として動きます",
   "carpet.rule.optimizedExplosionGrid.extra.1": "vanilla: バニラと同じ結果 (対バニラ: Parity、対Lithium: Statistical)",
-  "carpet.rule.optimizedExplosionGrid.extra.2": "バニラの耐性計算を使う半径8程度までの爆発だけが対象です。それ以外の爆発と、Carpet の optimizedTNT・explosionNoBlockDamage が有効なときは元の処理のままです"
+  "carpet.rule.optimizedExplosionGrid.extra.2": "バニラの耐性計算を使う半径8程度までの爆発だけが対象です。それ以外の爆発と、Carpet の optimizedTNT・explosionNoBlockDamage が有効なときは元の処理のままです",
+  "carpet.rule.optimizedTickingRangeCheck.name": "optimizedTickingRangeCheck",
+  "carpet.rule.optimizedTickingRangeCheck.desc": "エンティティ・ブロックエンティティ・ブロックイベントごとに行う「tickしてよいチャンクか」の確認で、大きな表の前に小さなキャッシュを置きます",
+  "carpet.rule.optimizedTickingRangeCheck.extra.0": "対バニラ: Parity、対Lithium: Parity (レベルが変わるたびにキャッシュも更新します)"
 }

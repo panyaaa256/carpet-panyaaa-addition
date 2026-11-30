@@ -96,4 +96,7 @@ public class PanyaaaSetting {
             validators = ExplosionGridValidator.class
     )
     public static ExplosionGridMode optimizedExplosionGrid = ExplosionGridMode.FALSE;
+
+    @Rule(categories = {PANYAAA, RuleCategory.OPTIMIZATION})
+    public static boolean optimizedTickingRangeCheck = false;
 }
