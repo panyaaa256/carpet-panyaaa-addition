@@ -14,7 +14,7 @@
 ```
 （-Dpanyaaa.selfcheck=true 付きで起動）
 /carpet parityOptimizations true
-/carpet parityOptimizationsExclude none    # 一部だけ確かめるときは、それ以外を外す（例: ticking-range,piston-border）
+/carpet parityOptimizationsExclude none    # 一部だけ確かめるときは、それ以外を外す（例: piston-entity-push,piston-border）
 /panyaaa selfcheck reset
 （ワールドイーターを1時間動かす）
 /panyaaa selfcheck
@@ -29,10 +29,11 @@
 | `order` | 集合は同じで、並び順だけ違う |
 | `air` | 並び順も同じで、空気の数（シャッフルの乱数消費）だけ違う |
 | `count` | `explode()`の件数だけ違う |
-| `value` | 位置の一覧ではない1つの値（チャンクのレベル、tickしてよいかの判定）が違う |
+| `value` | 位置の一覧ではない1つの値（ピストンのブロックエンティティがtickしてよいかの判定）が違う |
 
 - 不一致は組み合わせごとに最初の20件だけ、座標などの詳細をサーバーログに`[selfcheck]`付きで出します。
-- 比較の組み合わせ：`explosion/grid:actual`、`ticking-range/cache:map`、`piston-entity-push/skip:actual`、`piston-border/direct:actual`。爆発の比較は、Lithiumがあれば Lithium の結果と、なければバニラの結果と比べたものです。
+- 比較の組み合わせ：`explosion/grid:actual`、`piston-entity-push/skip:actual`、`piston-border/direct:actual`。爆発の比較は、Lithiumがあれば Lithium の結果と、なければバニラの結果と比べたものです。
+- `piston-entity-push/skip:actual`は、Lithiumの`entity.fast_retrieval`が有効なときは出ません。そのときはpiston-entity-pushが動かないためです（起動後に最初のピストンが動いたとき、サーバーログにそう出ます）。
 - 合格の条件：1時間動かして、すべての組み合わせの不一致が0件。
 
 ## 2. ワールド比較
