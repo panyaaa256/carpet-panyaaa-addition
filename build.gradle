@@ -3,6 +3,8 @@ plugins {
 	id 'maven-publish'
 }
 
+version = "${project.mod_version}+${project.minecraft_version}"
+
 repositories {
 	maven {
 		name 'MasaMaven'
@@ -14,7 +16,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"modid" {
+		"carpet-panyaaa-addition" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

@@ -1,0 +1,14 @@
+{
+	"title": "Carpet Panyaaa Addition",
+	"description": "A Carpet extension with view distance, force loading and hand restock commands, and more rules.",
+	"body_file": "docs/modrinth.md",
+	"categories": [
+		"utility",
+		"game-mechanics"
+	],
+	"additional_categories": [],
+	"license_id": "MIT",
+	"source_url": null,
+	"issues_url": null,
+	"wiki_url": null
+}

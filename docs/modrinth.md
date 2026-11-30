@@ -1,0 +1,27 @@
+Carpet Panyaaa Addition is an extension for [Carpet](https://modrinth.com/mod/carpet). It runs on the server and also works in singleplayer.
+
+## Commands
+
+| Command | What it does | Enabled by |
+|---|---|---|
+| `/view [distance]` | Shows or sets the view distance | `commandView` |
+| `/simulation [distance]` | Shows or sets the simulation distance | `commandSimulation` |
+| `/customload add, remove, query` | Force loads chunks with a chosen ticket level | `commandCustomload` |
+| `/handrestock [on, off]` | Turns hand restock on or off for yourself | `serverSideHandRestock` |
+
+## Rules
+
+| Rule | Default | What it does |
+|---|---|---|
+| `customloadLimit` | `256` | The largest number of chunks one `/customload` command can load |
+| `suggestDefaultFakePlayerNames` | `true` | When `false`, `/player` only suggests the names of online players |
+| `allowNonOpFakePlayerGameModes` | `false` | Lets players who are not operators spawn fake players in survival or spectator mode |
+| `legacyRandomTickRange` | `false` | Limits random ticks, thunder and precipitation to chunks near players, as before 1.21.5 |
+| `serverSideHandRestock` | `false` | Refills the held stack on the server before it runs out |
+| `serverSideHandRestockThreshold` | `-1` | The remaining count that starts a refill. `-1` derives it from the ping, `0` disables refilling |
+
+## Requirements
+
+- [Carpet](https://modrinth.com/mod/carpet)
+- [Fabric API](https://modrinth.com/mod/fabric-api)
+- Minecraft 26.2 and Java 25 or newer

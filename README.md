@@ -1,9 +1,12 @@
-# Example Mod
+# Carpet Panyaaa Addition
 
-## Setup
+A [Carpet](https://modrinth.com/mod/carpet) extension for Minecraft 26.2 that adds `/view`, `/simulation`, `/customload` and `/handrestock` commands, plus rules for fake players and random ticks.
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+## Requirements
+
+- [Carpet](https://modrinth.com/mod/carpet)
+- [Fabric API](https://modrinth.com/mod/fabric-api)
 
 ## License
 
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+[MIT](LICENSE)
