@@ -22,7 +22,11 @@ public abstract class ServerChunkCacheMixin {
      * When the rule is enabled we feed the original consumer with spawning chunks instead, restoring the old range.
      */
     @WrapOperation(
-            method = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;J)V",
+            //? if >=26.3 {
+            method = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+            //?} else {
+            /*method = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;J)V",
+            *///?}
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/server/level/ChunkMap;forEachBlockTickingChunk(Ljava/util/function/Consumer;)V"
@@ -34,7 +38,7 @@ public abstract class ServerChunkCacheMixin {
             return;
         }
         List<LevelChunk> spawningChunks = new ArrayList<>();
-        chunkMap.collectSpawningChunks(spawningChunks);
+        ((ChunkMapInvoker) chunkMap).panyaaa$collectSpawningChunks(spawningChunks);
         spawningChunks.forEach(consumer);
     }
 }

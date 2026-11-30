@@ -8,8 +8,8 @@ public record ChunkRange(int minX, int minZ, int maxX, int maxZ) {
 
     public static ChunkRange of(ChunkPos a, ChunkPos b) {
         return new ChunkRange(
-                Math.min(a.x(), b.x()), Math.min(a.z(), b.z()),
-                Math.max(a.x(), b.x()), Math.max(a.z(), b.z())
+                Math.min(ChunkPositions.x(a), ChunkPositions.x(b)), Math.min(ChunkPositions.z(a), ChunkPositions.z(b)),
+                Math.max(ChunkPositions.x(a), ChunkPositions.x(b)), Math.max(ChunkPositions.z(a), ChunkPositions.z(b))
         );
     }
 
@@ -34,8 +34,8 @@ public record ChunkRange(int minX, int minZ, int maxX, int maxZ) {
     }
 
     public boolean contains(ChunkPos pos) {
-        return pos.x() >= minX && pos.x() <= maxX
-                && pos.z() >= minZ && pos.z() <= maxZ;
+        return ChunkPositions.x(pos) >= minX && ChunkPositions.x(pos) <= maxX
+                && ChunkPositions.z(pos) >= minZ && ChunkPositions.z(pos) <= maxZ;
     }
 
     public void forEach(Consumer<ChunkPos> action) {

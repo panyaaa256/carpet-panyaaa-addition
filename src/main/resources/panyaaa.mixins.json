@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_${java}",
   "mixins": [
     "BoundTickingBlockEntity_optimizedPistonBorderMixin",
+    "ChunkMapInvoker",
     "EntityBasedExplosionDamageCalculatorAccessor",
     "EntitySectionStorageAccessor",
     "LegacyRandomSourceAccessor",

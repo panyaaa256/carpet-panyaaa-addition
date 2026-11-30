@@ -12,6 +12,10 @@ stonecutter parameters {
 		string(current.parsed >= "1.21.11") {
 			replace("ResourceLocation", "Identifier")
 		}
+		// ServerboundUseItemPacket and ServerboundUseItemOnPacket became records.
+		string(current.parsed >= "26.3") {
+			replace("packet.getHand()", "packet.hand()")
+		}
 		// Access widener header
 		string(current.parsed >= "26.1") {
 			replace("accessWidener v2 named", "classTweaker v1 official")

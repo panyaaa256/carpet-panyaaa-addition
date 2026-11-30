@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.panyaaa256.PanyaaaSetting;
+import com.panyaaa256.utils.ChunkPositions;
 import com.panyaaa256.utils.ChunkRange;
 import com.panyaaa256.utils.ChunkTickets;
 import net.minecraft.commands.CommandSourceStack;
@@ -34,11 +35,11 @@ public class CustomloadCommand {
     private static final SuggestionProvider<CommandSourceStack> CHUNK_XZ = (ctx, builder) -> {
         ChunkPos pos = targetChunk(ctx.getSource());
         return SharedSuggestionProvider.suggest(
-                List.of(String.valueOf(pos.x()), pos.x() + " " + pos.z()), builder
+                List.of(String.valueOf(ChunkPositions.x(pos)), ChunkPositions.x(pos) + " " + ChunkPositions.z(pos)), builder
         );
     };
     private static final SuggestionProvider<CommandSourceStack> CHUNK_Z = (ctx, builder) -> SharedSuggestionProvider.suggest(
-            List.of(String.valueOf(targetChunk(ctx.getSource()).z())), builder
+            List.of(String.valueOf(ChunkPositions.z(targetChunk(ctx.getSource())))), builder
     );
     private static final Command<CommandSourceStack> ADD = CustomloadCommand::add;
     private static final Command<CommandSourceStack> REMOVE = CustomloadCommand::remove;
@@ -49,10 +50,10 @@ public class CustomloadCommand {
         if (source.getEntity() instanceof Player player) {
             HitResult hit = player.pick(20.0D, 0.0F, false);
             if (hit.getType() == HitResult.Type.BLOCK) {
-                return ChunkPos.containing(((BlockHitResult) hit).getBlockPos());
+                return ChunkPositions.containing(((BlockHitResult) hit).getBlockPos());
             }
         }
-        return ChunkPos.containing(BlockPos.containing(source.getPosition()));
+        return ChunkPositions.containing(BlockPos.containing(source.getPosition()));
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -215,7 +216,7 @@ public class CustomloadCommand {
         List<Integer> levels = ChunkTickets.levelsAt(serverLevel, chunk);
 
         if (levels.isEmpty()) {
-            source.sendFailure(Component.literal(String.format(Translations.tr("panyaaa.commands.customload.query.none"), chunk.x(), chunk.z(), dimension)));
+            source.sendFailure(Component.literal(String.format(Translations.tr("panyaaa.commands.customload.query.none"), ChunkPositions.x(chunk), ChunkPositions.z(chunk), dimension)));
             return 0;
         }
 
@@ -223,7 +224,7 @@ public class CustomloadCommand {
                 ? "panyaaa.commands.customload.query.single"
                 : "panyaaa.commands.customload.query.multiple";
         source.sendSuccess(() -> Component.literal(
-                String.format(Translations.tr(key), chunk.x(), chunk.z(), dimension, join(levels))), false);
+                String.format(Translations.tr(key), ChunkPositions.x(chunk), ChunkPositions.z(chunk), dimension, join(levels))), false);
 
         return Command.SINGLE_SUCCESS;
     }

@@ -47,9 +47,9 @@ public abstract class ServerExplosion_optimizedGridMixin {
     @Final
     private ExplosionDamageCalculator damageCalculator;
 
-    /** Air blocks Lithium would count in {@code explode()} without listing them; Lithium cannot see them here. */
+    /** What {@code explode()} misses from its count because the grid answered; see {@link LithiumExplosionCompat#missedCount}. */
     @Unique
-    private int panyaaa$uncountedAir;
+    private int panyaaa$missedCount;
     @Unique
     private ExplosionSelfCheck panyaaa$selfCheck;
 
@@ -64,7 +64,7 @@ public abstract class ServerExplosion_optimizedGridMixin {
         ExplosionGrid.Result result = ExplosionGrid.calculate(self, this.level, ExplosionGrid.SectionLookup.of(this.level),
                 this.damageCalculator, this.center, this.radius, this.level.getRandom(), mode, panyaaa$airMode(self, mode));
         if (result != null) {
-            this.panyaaa$uncountedAir = result.uncountedAir();
+            this.panyaaa$missedCount = LithiumExplosionCompat.missedCount(result);
             cir.setReturnValue(result.positions());
         }
     }
@@ -87,15 +87,15 @@ public abstract class ServerExplosion_optimizedGridMixin {
         return check.positions();
     }
 
-    /** Lithium replaces the count with its own, which is wrong when the grid answered; add the air it missed. */
+    /** Lithium replaces the count with its own, which is wrong when the grid answered; add what it missed. */
     @ModifyReturnValue(method = "explode", at = @At("RETURN"))
     private int panyaaa$fixCount(int original) {
         if (this.panyaaa$selfCheck != null) {
             this.panyaaa$selfCheck.finish(original);
             this.panyaaa$selfCheck = null;
         }
-        int count = original + this.panyaaa$uncountedAir;
-        this.panyaaa$uncountedAir = 0;
+        int count = original + this.panyaaa$missedCount;
+        this.panyaaa$missedCount = 0;
         return count;
     }
 
